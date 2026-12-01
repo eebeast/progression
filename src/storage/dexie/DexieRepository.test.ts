@@ -94,13 +94,20 @@ describe('IndexedDB persistence', () => {
     expect((await exportBackup()).data).toEqual(source.data);
   });
 
-  it('snapshots prescriptions so plan edits and deletion cannot change an existing workout', async () => {
+  it('updates an active workout from plan edits and freezes its snapshot at completion', async () => {
     const id = await repo.startSession(template);
-    await repo.updateTemplate(template.id, { ...template, name: 'Changed', exercises: [] });
+    const editedExercises = [{ ...template.exercises[0], targetRepRange: '5-8' }];
+    await repo.updateTemplate(template.id, { ...template, name: 'Changed', exercises: editedExercises });
+    const active = await first(repo.observeSession(id));
+    expect(active?.templateName).toBe('Changed');
+    expect(active?.exercises).toEqual(editedExercises);
+
+    await repo.finishSession(id, { notes: '', feeling: null });
+    await repo.updateTemplate(template.id, { ...template, name: 'Later edit', exercises: [] });
     await repo.deleteTemplate(template.id);
-    const session = await first(repo.observeSession(id));
-    expect(session?.templateName).toBe('Original plan');
-    expect(session?.exercises).toEqual(template.exercises);
+    const completed = await first(repo.observeSession(id));
+    expect(completed?.templateName).toBe('Changed');
+    expect(completed?.exercises).toEqual(editedExercises);
   });
 
   it('allocates distinct consecutive numbers for simultaneous set writes', async () => {

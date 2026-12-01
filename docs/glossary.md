@@ -26,8 +26,8 @@ can differ from legacy module names.
 | Assignment | A particular placement of an exercise within a plan/session; repeated placements can share exercise ID but have distinct assignment IDs |
 | Prescription | Planned sets, rep/time range and ordering; not a performed result |
 | Rotation | The ordered loop of available training days used to derive the next day |
-| Session | A workout occurrence with date/status and a snapshot of its plan at start |
-| Completed session | A finished workout; category load charts exclude active sessions |
+| Session | A workout occurrence with date/status and an ordered plan snapshot; edits to its source plan update the snapshot while active |
+| Completed session | A finished workout with a fixed final plan snapshot; category load charts exclude active sessions |
 | Set / exercise log | One recorded exercise result with weight, reps or seconds, order and timestamp |
 | Timed set | A set with time metric; seconds occupy the existing reps field |
 | Warm-up | A recorded set excluded from working-set targets, records and load charts |

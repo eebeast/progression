@@ -9,6 +9,10 @@ npm install
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
+`npm install` also enables the repository's pre-push hook. Before pushing, it runs
+`npm run check:push` (lint, typecheck, the full coverage-backed unit suite and build).
+Browser and database checks still run in CI; database tests require local Supabase.
+
 Open <http://127.0.0.1:5173/>. Cloud configuration is optional; without it, the
 existing local-only application works normally. Development mode does not install
 the production service worker. To inspect the installable/offline build:
@@ -33,6 +37,11 @@ Use the copy action on a plan card to add a new day with the same exercises and
 prescriptions; the copy can then be edited independently.
 Editing a plan also updates its active workout; completed workouts keep their final
 exercise list and prescriptions.
+
+Editing a plan also updates its active workout; completed workouts keep their final
+exercise list and prescriptions.
+Workout entry fields do not open the phone keyboard automatically. Tap a weight,
+reps or time field to enter a value.
 
 Day editing keeps the original name/sets/reps flow. The single exercise-name field
 has no dropdown or autocomplete suggestions and keeps stable exercise identity behind the UI.
