@@ -5,6 +5,8 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "check:push": "npm run lint && npm run typecheck && npm run test:coverage && npm run build",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",

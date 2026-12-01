@@ -1,6 +1,6 @@
 # Progression: current product and agent-development PRD
 
-Updated October 20, 2026. This consolidates accepted requirements from the product
+Updated November 28, 2026. This consolidates accepted requirements from the product
 conversation and the current implementation. It is a baseline for maintaining and
 extending the existing app, not an instruction to rebuild delivered features.
 Current behavior is described here; the accompanying task list contains open work only.
@@ -37,7 +37,7 @@ obsolete proposals from active docs and keep validation evidence separate from i
 7. As a lifter, I want familiar exercise aliases to resolve consistently, so that spelling variations do not hide my records.
 8. As a lifter, I want recorded exercise IDs kept separate unless I explicitly merge them, so that distinct histories are not silently combined.
 9. As a lifter, I want plan edits to update a matching in-progress workout while completed sessions retain their final prescriptions.
-10. As a lifter, I want large weight/reps controls and clear save feedback, so that I can log between sets on a phone.
+10. As a lifter, I want large weight/reps controls and clear save feedback without an unsolicited mobile keyboard, so that I can log between sets on a phone.
 11. As a lifter, I want timed sets to preserve seconds, so that holds and duration exercises are recorded correctly.
 12. As a lifter, I want warm-ups kept in history but excluded from working-set records and charts, so that summaries reflect actual working sets.
 13. As a lifter, I want to edit, delete, reorder and undo recorded sets, so that mistakes are correctable.
@@ -99,6 +99,11 @@ obsolete proposals from active docs and keep validation evidence separate from i
   workout add-exercise forms and exercise-name dropdowns remain removed.
 - Plan duplication creates a new active day with a unique name and assignment IDs,
   while retaining its exercises and prescriptions; existing sessions remain unchanged.
+- New sessions snapshot their plan. Editing the source plan updates matching active
+  session snapshots, and completion freezes that final snapshot. Completed sessions
+  are never rewritten from a later plan edit.
+- Workout weight, reps and time inputs do not autofocus on entry; the mobile keyboard
+  opens after the user focuses a field.
 - Preserve stable exercise IDs, assignment IDs and session prescription/name
   snapshots. Alias normalization is for catalog matching/display, not automatic merging.
 - Known catalog aliases can share a read-only all-history view across old/new IDs.

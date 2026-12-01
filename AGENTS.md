@@ -96,7 +96,9 @@ them; `observeTemplates` hides archived days unless explicitly requested. Keep e
 field with sets/reps: no dropdown, datalist or autocomplete suggestions. Reuse an
 unambiguous matching exercise/verified catalog alias internally. The workout screen shows the session's planned
 exercises without an add-exercise form. Rest timer controls are removed from workout
-and plan editing screens. Keep stored timer fields compatible with existing backups.
+and plan editing screens. Workout weight/reps/time inputs must not autofocus, so mobile
+keyboards open only after the user taps a field. Keep stored timer fields compatible
+with existing backups.
 
 Repository tests use `fake-indexeddb` and cover import/export, rollback, seeding,
 concurrent set numbering, and session snapshots.
@@ -208,8 +210,12 @@ npm run dev        # Vite dev server
 npm run lint       # ESLint (flat config, eslint.config.js)
 npm run typecheck  # tsc -b (real typecheck)
 npm test           # Vitest unit suite (src/**/*.test.ts)
+npm run check:push # lint → typecheck → coverage-backed tests → build
 npm run build      # tsc -b + vite build
 ```
+
+`npm install` configures `.githooks/pre-push`; each push runs `npm run check:push`.
+The browser and database CI jobs remain separate; database tests require local Supabase.
 
 **Typecheck gotcha:** the root `tsconfig` uses project references, so `tsc --noEmit` is a
 **no-op**. Use `npm run typecheck` (`tsc -b`) or `npm run build`.

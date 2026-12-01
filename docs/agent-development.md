@@ -17,6 +17,10 @@ the app. Use the [glossary](glossary.md) for domain terms.
 5. Implement through existing seams, validate the behavior, update docs and report
    what changed, what was tested and what still needs hosted/device verification.
 
+`npm install` enables `.githooks/pre-push`, which runs the same local check sequence
+as CI's check job: lint, typecheck, coverage-backed unit tests and build. Browser and
+database jobs remain CI checks; database tests need local Supabase.
+
 ## Code map
 
 | Concern | Entry points |

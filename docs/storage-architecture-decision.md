@@ -1,7 +1,8 @@
 # Storage architecture decision
 
 Status: accepted. Supabase + Dexie selected; Google and GitHub sign-in implemented.
-Original decision October 17, 2026; amended October 20, 2026 after user feedback.
+Original decision October 17, 2026; amended October 20, 2026 and November 28, 2026
+after user feedback.
 The user reports Vercel/Supabase/OAuth setup. Hosted end-to-end operation and actual
 legacy-export reconciliation are not established by this decision document.
 
