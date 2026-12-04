@@ -10,14 +10,14 @@ import { useObservable } from '@/hooks/useObservable';
 
 const auth = vi.hoisted(() => ({ account: { id: 'a', email: 'a@example.test' } as { id: string; email: string } | null,
   callback: undefined as ((event: string, session: unknown) => void) | undefined,
-  fail: false, signOutFails: false,
+  fail: false, signOutFails: false, pendingSession: false,
 }));
 vi.mock('./client', () => ({
   cloudProject: 'integration-test', completeOAuth: async () => {},
   cloudClient: {
     auth: {
       onAuthStateChange: (callback: typeof auth.callback) => { auth.callback = callback; return { data: { subscription: { unsubscribe() { auth.callback = undefined; } } } }; },
-      getSession: async () => ({ data: { session: auth.account ? { user: auth.account } : null }, error: auth.fail ? new Error('Offline') : null }),
+      getSession: async () => auth.pendingSession ? new Promise(() => {}) : ({ data: { session: auth.account ? { user: auth.account } : null }, error: auth.fail ? new Error('Offline') : null }),
       signOut: async () => { if (auth.signOutFails) throw new Error('Offline sign-out'); auth.account = null; auth.callback?.('SIGNED_OUT', null); return {}; },
     },
     rpc: (method: string, args: { mutations?: { baseVersion: number }[] }) => ({ abortSignal: async () => ({ data: method === 'sync_pull'
@@ -36,7 +36,7 @@ function Probe() {
 }
 beforeEach(() => {
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, value: true });
-  auth.account = { id: crypto.randomUUID(), email: 'a@example.test' }; auth.fail = false; auth.signOutFails = false;
+  auth.account = { id: crypto.randomUUID(), email: 'a@example.test' }; auth.fail = false; auth.signOutFails = false; auth.pendingSession = false;
   vi.stubGlobal('File', class {
     private value: string;
     constructor(parts: string[]) { this.value = parts.join(''); }
@@ -85,6 +85,20 @@ describe('cloud account scope', () => {
     auth.fail = true;
     render(<CloudProvider><Probe /></CloudProvider>);
     expect(await screen.findByText('a@example.test')).toBeInTheDocument();
+  });
+
+  it('opens the cached account after five seconds if session refresh never responds', async () => {
+    const cachedAccount = { id: crypto.randomUUID(), email: 'cached@example.test' };
+    localStorage.setItem('progression:last-account:integration-test', JSON.stringify(cachedAccount));
+    auth.pendingSession = true;
+    vi.useFakeTimers();
+    render(<CloudProvider><p>Workout data ready</p></CloudProvider>);
+
+    expect(screen.getByRole('status')).toHaveTextContent('Opening your workout data');
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000); });
+
+    expect(screen.getByText('Workout data ready')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });
 

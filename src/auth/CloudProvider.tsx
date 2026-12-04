@@ -23,6 +23,7 @@ interface CloudContextValue {
 }
 const CloudContext = React.createContext<CloudContextValue | null>(null);
 export const useCloud = () => React.useContext(CloudContext);
+const SESSION_STARTUP_TIMEOUT_MS = 5_000;
 
 /** Owns account identity, repository lifetime and late-response cancellation together. */
 export function CloudProvider({ children }: { children: React.ReactNode }) {
@@ -40,6 +41,12 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
         saveAccount(cloudProject, identity); setAccount(identity);
       } else setAccount(readAccount(cloudProject));
     });
+    const startupTimeout = window.setTimeout(() => {
+      if (alive) {
+        setAccount(isLocallySignedOut(cloudProject) ? null : readAccount(cloudProject));
+        setReady(true);
+      }
+    }, SESSION_STARTUP_TIMEOUT_MS);
     completeOAuth().then(async () => {
       const result = await cloudClient!.auth.getSession();
       if (result.error) throw result.error;
@@ -50,8 +57,11 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
       }
     }).catch((reason: unknown) => {
       if (alive) { setAccount(isLocallySignedOut(cloudProject) ? null : readAccount(cloudProject)); setError(reason instanceof Error ? reason.message : 'Sign-in failed'); }
-    }).finally(() => { if (alive) setReady(true); });
-    return () => { alive = false; data.subscription.unsubscribe(); };
+    }).finally(() => {
+      window.clearTimeout(startupTimeout);
+      if (alive) setReady(true);
+    });
+    return () => { alive = false; window.clearTimeout(startupTimeout); data.subscription.unsubscribe(); };
   }, []);
   if (!ready) return <p className="p-6" role="status">Opening your workout data…</p>;
   return <AccountScope key={`${cloudProject}/${account?.id ?? 'local'}`} account={account} error={error} setError={setError} onSignedOut={() => setAccount(null)}>
