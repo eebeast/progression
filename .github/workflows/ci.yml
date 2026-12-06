@@ -110,4 +110,4 @@ jobs:
       - name: Build production artifacts
         run: vercel build --prod --token="$VERCEL_TOKEN"
       - name: Deploy production artifacts
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" --logs
