@@ -58,7 +58,7 @@ See the [current PRD](product-requirements.md) for accepted behavior.
 Ensure Colima/Docker is running, then:
 
 ```sh
-npx supabase start -x studio,imgproxy,inbucket,realtime,storage-api,edge-runtime,logflare,vector,supavisor
+npx supabase start -x studio,imgproxy,mailpit,realtime,storage-api,edge-runtime,logflare,vector,supavisor
 npm run test:db
 ```
 
