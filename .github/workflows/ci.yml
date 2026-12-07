@@ -110,4 +110,7 @@ jobs:
       - name: Build production artifacts
         run: vercel build --prod --token="$VERCEL_TOKEN"
       - name: Deploy production artifacts
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" --logs
+        run: |
+          deployment_url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" --no-wait)
+          echo "Deployment URL: $deployment_url"
+          vercel inspect "$deployment_url" --logs --wait --timeout=10m --token="$VERCEL_TOKEN"
