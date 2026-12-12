@@ -113,4 +113,44 @@ jobs:
         run: |
           deployment_url=$(vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN" --no-wait)
           echo "Deployment URL: $deployment_url"
-          vercel inspect "$deployment_url" --logs --wait --timeout=10m --token="$VERCEL_TOKEN"
+          deployment_host=${deployment_url#https://}
+          deployment_host=${deployment_host%/}
+
+          print_build_logs() {
+            local events
+            if events=$(curl --fail-with-body --silent --show-error \
+              --get \
+              --data-urlencode "teamId=$VERCEL_ORG_ID" \
+              --data-urlencode "limit=-1" \
+              --header "Authorization: Bearer $VERCEL_TOKEN" \
+              "https://api.vercel.com/v3/deployments/$deployment_host/events"); then
+              jq -r '.[] | .payload.text? // empty' <<< "$events"
+            else
+              echo "Could not retrieve Vercel build events."
+            fi
+          }
+
+          for attempt in {1..60}; do
+            deployment=$(curl --fail-with-body --silent --show-error \
+              "https://api.vercel.com/v13/deployments/$deployment_host?teamId=$VERCEL_ORG_ID" \
+              --header "Authorization: Bearer $VERCEL_TOKEN")
+            ready_state=$(jq -r '.readyState // "UNKNOWN"' <<< "$deployment")
+            echo "Vercel deployment state: $ready_state"
+
+            case "$ready_state" in
+              READY)
+                exit 0
+                ;;
+              ERROR|CANCELED)
+                jq '{readyState, errorCode, errorMessage}' <<< "$deployment"
+                print_build_logs
+                exit 1
+                ;;
+            esac
+
+            sleep 10
+          done
+
+          echo "Vercel deployment did not reach a final state within 10 minutes."
+          print_build_logs
+          exit 1
