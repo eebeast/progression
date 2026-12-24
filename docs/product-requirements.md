@@ -32,7 +32,7 @@ obsolete proposals from active docs and keep validation evidence separate from i
 2. As a lifter, I want the supplied four-day and three-day training presets, so that I can start with either routine.
 3. As a returning user, I want installing a preset to retain previous plans and history, so that new configuration does not erase my records.
 4. As a lifter, I want to start any available day and reorder the rotation, so that my schedule remains flexible.
-5. As a lifter, I want plain exercise-name, sets and reps inputs in plan editing, so that I can maintain a day without a complex picker.
+5. As a lifter, I want to search a categorized library, reuse a saved exercise or create one with a muscle group, and review sets and reps or seconds before adding it.
 6. As a lifter, I want each new exercise to have a category, so that its records appear under an understandable group.
 7. As a lifter, I want familiar exercise aliases to resolve consistently, so that spelling variations do not hide my records.
 8. As a lifter, I want recorded exercise IDs kept separate unless I explicitly merge them, so that distinct histories are not silently combined.
@@ -99,7 +99,7 @@ obsolete proposals from active docs and keep validation evidence separate from i
   recorded values and filters. Keep the mobile and desktop layouts responsive.
   The desktop pane scrolls within its fixed frame; chart accessibility tables must
   not enlarge the document or create horizontal mobile overflow.
-- Keep the requested four-day preset and plain plan-entry flow. Rest-timer controls,
+- Use a compact day editor and a separate searchable exercise library. Rest-timer controls,
   workout add-exercise forms and exercise-name dropdowns remain removed.
 - Plan duplication creates a new active day with a unique name and assignment IDs,
   while retaining its exercises and prescriptions; existing sessions remain unchanged.

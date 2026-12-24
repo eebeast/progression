@@ -48,10 +48,11 @@ test('desktop shows four simple day cards with the requested exercises', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath('plans-desktop.png'), fullPage: true });
   await page.getByRole('button', { name: 'Edit exercises', exact: true }).first().click();
-  await expect(page.getByLabel('Exercise name 1', { exact: true })).toHaveValue('Weighted Pull-ups');
-  await expect(page.getByLabel('Library exercise 1', { exact: true })).toHaveCount(0);
-  await expect(page.locator('select, datalist, input[list]')).toHaveCount(0);
-  await page.getByLabel('Exercise name 1', { exact: true }).fill('Weighted Pull-ups');
-  await expect(page.getByLabel('Exercise name 1', { exact: true })).toHaveAttribute('autocomplete', 'off');
+  await expect(page.getByText('Weighted Pull-ups', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
+  await page.getByLabel('Search exercises').fill('Incline Barebell Press');
+  await page.getByRole('button', { name: /Incline Barbell Press/ }).click();
+  await page.getByRole('button', { name: 'Add to day' }).click();
+  await expect(page.getByText('Incline Barbell Press', { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('edit-day.png'), fullPage: true });
 });

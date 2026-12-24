@@ -92,9 +92,11 @@ field requires no schema bump.
 The default program is the updated four-day Pull / Legs + Abs / Mix / Push plan.
 Plans also offers a three-day Push / Pull / Legs preset.
 `installFourDayPlan` and `installThreeDayPlan` archive previous days rather than deleting
-them; `observeTemplates` hides archived days unless explicitly requested. Keep exercise entry as one plain name
-field with sets/reps: no dropdown, datalist or autocomplete suggestions. Reuse an
-unambiguous matching exercise/verified catalog alias internally. The workout screen shows the session's planned
+them. `observeTemplates` hides archived days unless explicitly requested. Add exercise opens
+a searchable library with category filters. Custom exercises require a plain name and a
+muscle group. Keep search suggestions separate from identity matching. Use `savePlanDraft`
+to save changed days, new exercises and an optional session atomically.
+The workout screen shows the session's planned
 exercises without an add-exercise form. Rest timer controls are removed from workout
 and plan editing screens. Workout weight/reps/time inputs must not autofocus, so mobile
 keyboards open only after the user taps a field. Keep stored timer fields compatible
