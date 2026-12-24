@@ -74,9 +74,9 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md md:max-w-3xl xl:max-w-5xl">
+    <div className="ui-dashboard mx-auto w-full max-w-md md:max-w-3xl xl:max-w-5xl">
       <header
-        className="flex items-end justify-between px-5 pb-3 pt-5"
+        className="ui-dashboard-header flex items-end justify-between px-5 pb-3 pt-5"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 1rem)' }}
       >
         <div>
@@ -99,7 +99,7 @@ export default function Dashboard() {
 
       <div className="grid items-start gap-6 px-5 py-4 xl:grid-cols-[1.15fr_1fr]">
         {active ? (
-          <Card className="border-2 border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgba(195,255,50,0.18)]">
+          <Card className="ui-feature-card border-2 border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgba(195,255,50,0.18)]">
             <CardContent className="pt-4">
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] opacity-70">Workout in progress</p>
               <h2 className="mt-1 text-xl font-bold">{active.templateName}</h2>
@@ -133,7 +133,7 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         ) : today ? (
-          <Card className="border-2 border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgba(195,255,50,0.18)]">
+          <Card className="ui-feature-card border-2 border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgba(195,255,50,0.18)]">
             <CardContent className="pt-4">
               <p className="text-xs font-extrabold uppercase tracking-[0.16em] opacity-70">Today's workout</p>
               <h2 className="mt-1 text-4xl font-extrabold leading-none">{today.name}</h2>
@@ -187,7 +187,7 @@ export default function Dashboard() {
                 return (
                   <div
                     key={t.id}
-                    className="flex items-center justify-between gap-1 rounded-md border-2 border-border bg-card pl-4 pr-2 transition-colors hover:border-primary"
+                    className="ui-up-next-row flex items-center justify-between gap-1 rounded-md border-2 border-border bg-card pl-4 pr-2 transition-colors hover:border-primary"
                   >
                     <button
                       type="button"

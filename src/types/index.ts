@@ -1,5 +1,6 @@
 export type Unit = "kg" | "lb";
 export type Theme = "light" | "dark" | "system";
+export type UiStyle = "bold" | "classic";
 export type Accent = "blue" | "purple" | "orange" | "green";
 export type Feeling = "good" | "ok" | "rough";
 export type SessionStatus = "active" | "completed";
@@ -12,6 +13,8 @@ export interface Settings {
   userName: string;
   unit: Unit;
   theme: Theme;
+  /** Visual system used by the app shell and shared controls. */
+  uiStyle?: UiStyle;
   accent: Accent;
   weightIncrement: number;
   weeklyGoal: number;

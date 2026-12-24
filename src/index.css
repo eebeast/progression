@@ -80,6 +80,39 @@
   --ring: #30d158;
 }
 
+/* The original interface remains available as a user-selected style. */
+:root[data-ui-style='classic'] {
+  --background: #f5f5f7;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --foreground: #1d1d1f;
+  --muted: #ececee;
+  --muted-foreground: #6e6e73;
+  --border: #dddde0;
+  --input: #dddde0;
+  --primary: #0066cc;
+  --primary-foreground: #ffffff;
+  --ring: #0071e3;
+  --destructive: #d70015;
+  --destructive-foreground: #ffffff;
+}
+
+.dark[data-ui-style='classic'] {
+  --background: #1c1c1e;
+  --card: #2a2a2c;
+  --card-foreground: #f5f5f7;
+  --foreground: #f5f5f7;
+  --muted: #2f2f31;
+  --muted-foreground: #98989d;
+  --border: #3a3a3c;
+  --input: #3a3a3c;
+  --primary: #2997ff;
+  --primary-foreground: #ffffff;
+  --ring: #2997ff;
+  --destructive: #ff453a;
+  --destructive-foreground: #ffffff;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -129,6 +162,106 @@
 .app-shell-background {
   background-image: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
+}
+
+[data-ui-style='classic'] body {
+  background-image: none;
+}
+
+[data-ui-style='classic'] h1,
+[data-ui-style='classic'] h2,
+[data-ui-style='classic'] h3,
+[data-ui-style='classic'] h4 {
+  font-family: inherit;
+  font-weight: inherit;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+[data-ui-style='classic'] .ui-card {
+  border-width: 1px !important;
+  border-radius: 1.25rem !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style='classic'] .ui-button {
+  border-radius: 9999px !important;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+[data-ui-style='classic'] .ui-page-header {
+  border-bottom-width: 1px;
+  background-color: color-mix(in srgb, var(--card) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+[data-ui-style='classic'] .ui-sidebar {
+  border-width: 1px;
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, var(--card) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+[data-ui-style='classic'] .ui-nav-link {
+  border-width: 0;
+  border-radius: 0.5rem;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: normal;
+}
+
+[data-ui-style='classic'] .ui-nav-link[aria-current='page'] {
+  background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+[data-ui-style='classic'] .ui-content-pane {
+  border-width: 1px;
+  border-radius: 1rem;
+}
+
+[data-ui-style='classic'] .ui-bottom-nav {
+  border-top-width: 1px;
+  background-color: color-mix(in srgb, var(--card) 70%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+[data-ui-style='classic'] .ui-dashboard-header h1 {
+  font-size: 1.75rem !important;
+  font-weight: 300 !important;
+  line-height: 1.25 !important;
+  text-transform: none;
+}
+
+[data-ui-style='classic'] .ui-feature-card {
+  border-width: 1px !important;
+  border-color: var(--border) !important;
+  border-radius: 1.25rem !important;
+  background-color: var(--card) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: none !important;
+}
+
+[data-ui-style='classic'] .ui-up-next-row,
+[data-ui-style='classic'] .ui-plan-card {
+  border-width: 1px;
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+
+[data-ui-style='classic'] .ui-icon-action {
+  border-width: 0;
+  border-radius: 9999px;
+}
+
+[data-ui-style='classic'] .ui-record-filters button {
+  border-width: 1px;
+  border-radius: 0.5rem;
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

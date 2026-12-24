@@ -12,7 +12,7 @@ export function PageHeader({ left, title, right, className, children }: PageHead
   return (
     <header
       className={cn(
-        'sticky top-0 z-20 border-b-2 border-border bg-card',
+        'ui-page-header sticky top-0 z-20 border-b-2 border-border bg-card',
         className,
       )}
       style={{ paddingTop: 'env(safe-area-inset-top)' }}

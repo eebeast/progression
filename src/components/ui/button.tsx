@@ -34,7 +34,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <button
         ref={ref}
         className={cn(
-          'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-extrabold uppercase tracking-wide',
+          'ui-button inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-extrabold uppercase tracking-wide',
           'transition active:scale-[0.95] disabled:pointer-events-none disabled:opacity-50',
           'rounded-md',
           variants[variant],

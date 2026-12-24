@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Stepper } from '@/components/Stepper';
 import { cn } from '@/lib/utils';
-import type { Accent, Theme } from '@/types';
+import type { Accent, Theme, UiStyle } from '@/types';
 
 const ACCENTS: { key: Accent; label: string; color: string }[] = [
   { key: 'blue', label: 'Blue', color: '#0071E3' },
@@ -138,6 +138,24 @@ export default function SettingsPage() {
               </SegButton>
             ))}
           </div>
+        </Row>
+
+        <Row label="Interface style">
+          <div className="flex gap-2">
+            {(['bold', 'classic'] as UiStyle[]).map((style) => (
+              <SegButton
+                key={style}
+                value={style}
+                current={settings.uiStyle ?? 'bold'}
+                onClick={(value) => repo.updateSettings({ uiStyle: value })}
+              >
+                {style === 'bold' ? 'Bold console' : 'Classic'}
+              </SegButton>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Switch the visual layout and controls without changing your workout records.
+          </p>
         </Row>
 
         <Row label="Accent">

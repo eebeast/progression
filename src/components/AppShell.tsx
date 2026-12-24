@@ -26,14 +26,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={cn(
-        'app-shell-background min-h-[100dvh] bg-background md:flex',
+        'ui-shell app-shell-background min-h-[100dvh] bg-background md:flex',
         // Desktop: floating sidebar + inset content pane (macOS-style panels).
         !hideNav && 'md:h-[100dvh] md:gap-2 md:overflow-hidden md:p-2',
       )}
     >
       {/* Sidebar nav (tablet + desktop) */}
       {!hideNav && (
-        <aside className="hidden h-full w-56 shrink-0 flex-col rounded-xl border-2 border-border bg-card px-3 py-6 md:flex lg:w-64">
+        <aside className="ui-sidebar hidden h-full w-56 shrink-0 flex-col rounded-xl border-2 border-border bg-card px-3 py-6 md:flex lg:w-64">
           <NavLink
             to="/"
             aria-label="Go to home"
@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 end={end}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-[48px] items-center gap-3 rounded-md border-2 border-transparent px-3 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors',
+                    'ui-nav-link flex min-h-[48px] items-center gap-3 rounded-md border-2 border-transparent px-3 py-2.5 text-sm font-bold uppercase tracking-wide transition-colors',
                     isActive
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -74,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           'relative flex min-w-0 flex-1 flex-col',
           hideNav
             ? 'min-h-[100dvh]'
-            : 'min-h-[100dvh] md:h-full md:min-h-0 md:overflow-y-auto md:rounded-xl md:border-2 md:border-border',
+            : 'ui-content-pane min-h-[100dvh] md:h-full md:min-h-0 md:overflow-y-auto md:rounded-xl md:border-2 md:border-border',
         )}
       >
         <main
@@ -96,7 +96,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Bottom tab bar (mobile only) */}
       {!hideNav && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-card md:hidden"
+          className="ui-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t-2 border-border bg-card md:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           <div className="mx-auto flex max-w-md items-stretch justify-around">
