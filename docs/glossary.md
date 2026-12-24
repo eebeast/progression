@@ -23,6 +23,7 @@ can differ from legacy module names.
 | Retired definition | A category/preset no longer suggested for new selection but retained for historical and offline references |
 | Reconciliation candidate | An uncertain legacy mapping needing review, rather than permission to rewrite stored meaning |
 | Plan / workout template | An ordered training day with exercise assignments and prescriptions |
+| Starter template | A set of editable training days offered before the user saves a rotation |
 | Assignment | A particular placement of an exercise within a plan/session; repeated placements can share exercise ID but have distinct assignment IDs |
 | Prescription | Planned sets, rep/time range and ordering; not a performed result |
 | Rotation | The ordered loop of available training days used to derive the next day |

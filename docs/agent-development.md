@@ -44,8 +44,8 @@ database jobs remain CI checks; database tests need local Supabase.
 ## Decisions future changes must preserve
 
 - **Keep logging simple.** Existing theme/fonts/tokens remain consistent on phone
-  and laptop. Plan editing has a plain exercise-name input, sets/reps and category
-  choice. Do not restore dropdown/autocomplete name pickers, rest-timer controls,
+  and laptop. Add exercise opens a separate library. Custom exercises use a plain
+  name and required category. Do not restore dropdowns, rest-timer controls,
   or an add-exercise form inside the workout screen.
 - **Keep records where users expect them.** Today records runs/weight. Dashboard
   charts them. Logbook owns their editable record lists. Streak and calendar are

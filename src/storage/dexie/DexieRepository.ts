@@ -20,6 +20,7 @@ import { newId } from '@/utils/format';
 import { DEFAULT_SETTINGS, PROGRAM, THREE_DAY_PROGRAM } from '@/storage/defaults';
 import { configuredCategory, EXERCISE_CATEGORIES } from '@/utils/muscleGroups';
 import { exerciseHistoryIds, reusableExercise } from '@/utils/exerciseHistory';
+import { planExerciseMigration, type MigrationData, type NameChoice } from '../exerciseMigration';
 import type {
   LastPerformed,
   ImportOptions,
@@ -28,6 +29,7 @@ import type {
   NewRunInput,
   NewSetInput,
   Observable,
+  PlanDraft,
   SessionMeta,
   SharedPlanInput,
   TemplateInput,
@@ -315,77 +317,50 @@ export class DexieRepository implements WorkoutRepository, SyncRepository {
     });
   }
 
-  /** Idempotent: seeds empty tables and repairs legacy settings rows. */
+  /** Settings only. Empty training schedules are intentional, including after deletion. */
   async ensureSeeded(): Promise<void> {
-    if (this.accountIdentity) {
-      // Cloud accounts bootstrap from remote history; never generate per-device plans.
-      await this.db.transaction('rw', this.db.settings, async () => {
-        if (!(await this.db.settings.get('singleton'))) await this.db.settings.put(DEFAULT_SETTINGS);
-      });
-      return;
-    }
-    return this.mutate(async () => {
-      await this.db.transaction('rw', this.db.settings, this.db.exercises, this.db.templates, async () => {
-        if ((await this.db.settings.count()) === 0) {
-          await this.db.settings.put(DEFAULT_SETTINGS);
-        } else {
-          // Repair rows saved before a field existed (or that stored NaN/undefined).
-          const s = await this.db.settings.get('singleton');
-          if (s) {
-            const fix: Partial<Settings> = {};
-            if (typeof s.weeklyGoal !== 'number' || !Number.isFinite(s.weeklyGoal))
-              fix.weeklyGoal = DEFAULT_SETTINGS.weeklyGoal;
-            if (typeof s.weightIncrement !== 'number' || !Number.isFinite(s.weightIncrement))
-              fix.weightIncrement = DEFAULT_SETTINGS.weightIncrement;
-            if (!s.accent) fix.accent = DEFAULT_SETTINGS.accent;
-            if (!s.unit) fix.unit = DEFAULT_SETTINGS.unit;
-            if (!s.theme) fix.theme = DEFAULT_SETTINGS.theme;
-            if (Object.keys(fix).length) await this.db.settings.update('singleton', fix);
-          }
-        }
-
-        if (!this.accountIdentity && (await this.db.templates.count()) === 0) {
-          const exerciseLibrary = await this.db.exercises.toArray();
-          const ensureExercise = (name: string): Exercise => {
-            let ex = reusableExercise(exerciseLibrary, name);
-            if (!ex) {
-              ex = { id: newId(), name, category: configuredCategory(name), createdAt: Date.now() };
-              exerciseLibrary.push(ex);
-            }
-            return ex;
-          };
-
-          const templates: WorkoutTemplate[] = PROGRAM.map((day, dayIndex) => {
-            const exercises: TemplateExercise[] = day.exercises.map((e, i) => {
-              const ex = ensureExercise(e.name);
-              return {
-                exerciseId: ex.id,
-                name: ex.name,
-                targetSets: e.targetSets,
-                targetRepRange: e.targetRepRange,
-                order: i,
-              };
-            });
-            const now = Date.now();
-            return {
-              id: newId(),
-              name: day.name,
-              order: dayIndex,
-              estimatedMinutes: day.estimatedMinutes,
-              exercises,
-              createdAt: now,
-              updatedAt: now,
-            };
-          });
-
-          await this.db.exercises.bulkPut(exerciseLibrary);
-          await this.db.templates.bulkPut(templates);
-        }
-    });
+    await this.db.transaction('rw', this.db.settings, async () => {
+      const settings = await this.db.settings.get('singleton');
+      if (!settings) {
+        await this.db.settings.put(DEFAULT_SETTINGS);
+        return;
+      }
+      if (this.accountIdentity) return;
+      const fix: Partial<Settings> = {};
+      if (!Number.isFinite(settings.weeklyGoal)) fix.weeklyGoal = DEFAULT_SETTINGS.weeklyGoal;
+      if (!Number.isFinite(settings.weightIncrement)) fix.weightIncrement = DEFAULT_SETTINGS.weightIncrement;
+      if (!settings.accent) fix.accent = DEFAULT_SETTINGS.accent;
+      if (!settings.unit) fix.unit = DEFAULT_SETTINGS.unit;
+      if (!settings.theme) fix.theme = DEFAULT_SETTINGS.theme;
+      if (Object.keys(fix).length) await this.db.settings.update('singleton', fix);
     });
   }
 
   /* ----------------------------- exercises ----------------------------- */
+
+  async exerciseMigrationData(): Promise<MigrationData> {
+    return this.db.transaction('r', this.db.tables, async () => ({
+      exercises: await this.db.exercises.toArray(), templates: await this.db.templates.toArray(),
+      sessions: await this.db.sessions.toArray(), logs: await this.db.logs.toArray(),
+    }));
+  }
+
+  async applyExerciseMigration(before: MigrationData, choices: NameChoice[]): Promise<void> {
+    await this.mutate(async () => {
+      const current = await this.exerciseMigrationData();
+      if (canonicalJson(current) !== canonicalJson(before)) throw new Error('Data changed. Refresh the preview first.');
+      if (current.sessions.some(s => s.status === 'active')) throw new Error('Finish the active workout before migrating.');
+      if (this.accountIdentity && (await this.db.syncConflicts.count() || await this.db.outbox.count())) {
+        throw new Error('Finish syncing and resolve conflicts before migrating.');
+      }
+      // Large histories can span several normal sync operations. Local changes stay atomic.
+      const { updates } = planExerciseMigration(current, choices, Date.now());
+      await this.db.exercises.bulkPut(updates.exercises);
+      await this.db.templates.bulkPut(updates.templates);
+      await this.db.sessions.bulkPut(updates.sessions);
+      await this.db.logs.bulkPut(updates.logs);
+    }, true);
+  }
 
   listExercises(): Promise<Exercise[]> {
     return this.db.exercises.toArray();
@@ -454,6 +429,52 @@ export class DexieRepository implements WorkoutRepository, SyncRepository {
   }
 
   /* ----------------------------- templates ----------------------------- */
+
+  async savePlanDraft({ days, newExercises, replace, startIndex }: PlanDraft): Promise<{ sessionId?: string }> {
+    return this.mutate(async () => {
+      if (!days.length || days.some(day => !day.name.trim() || !day.exercises.length)) {
+        throw new Error('Each day needs a name and at least one exercise.');
+      }
+      if (startIndex !== undefined && (!days[startIndex] || await this.activeSession())) {
+        throw new Error('Finish your current workout first, or save without starting.');
+      }
+      const existing = await this.db.templates.toArray();
+      const active = existing.filter(day => !day.archivedAt);
+      const changed = new Error('Plans changed elsewhere. Reopen Plans to review the latest days.');
+      if (replace) {
+        if (days.some(day => day.id) || active.length !== replace.length ||
+          active.some(day => !replace.some(r => r.id === day.id && r.updatedAt === day.updatedAt))) throw changed;
+        const archivedAt = Date.now();
+        for (const day of active) await this.db.templates.update(day.id, { archivedAt });
+      }
+      if (newExercises.some(e => !e.name.trim() || !e.category || !EXERCISE_CATEGORIES.includes(e.category))) {
+        throw new Error('Choose a muscle group for each new exercise.');
+      }
+      if (newExercises.length) await this.db.exercises.bulkAdd(newExercises);
+      const ids = new Set(await this.db.exercises.toCollection().primaryKeys());
+      let order = replace ? 0 : Math.max(-1, ...active.map(day => day.order)) + 1;
+      let sessionId: string | undefined;
+      for (const [index, day] of days.entries()) {
+        const { id, updatedAt, ...input } = day;
+        if (input.exercises.some(row => !ids.has(row.exerciseId))) throw new Error('An exercise is missing. Choose it again.');
+        const savedId = id ?? newId();
+        if (id) {
+          const original = existing.find(d => d.id === id);
+          if (!original || original.updatedAt !== updatedAt) throw changed;
+          await this.updateTemplate(id, input);
+        } else {
+          const now = Date.now();
+          await this.db.templates.add({ ...input, id: savedId, order: order++, createdAt: now, updatedAt: now });
+        }
+        if (index === startIndex) {
+          const dayToStart = await this.db.templates.get(savedId);
+          if (!dayToStart || dayToStart.archivedAt) throw changed;
+          sessionId = await this.startSession(dayToStart);
+        }
+      }
+      return { sessionId };
+    });
+  }
 
   async installFourDayPlan(): Promise<void> {
     return this.installProgram(PROGRAM);

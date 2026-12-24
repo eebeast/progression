@@ -1,9 +1,34 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { cn } from '@/lib/utils';
+import { ChevronRight } from 'lucide-react';
 
-export function CategoryActivityChart({ rows, selected, onSelect, unit }: {
+export function CategoryActivityChart({ rows, selected, onSelect, unit, bold }: {
+  bold: boolean;
   rows: { category: string; workouts: number; heaviestLoad: number | null }[]; unit: string; selected: string | null; onSelect(category: string): void;
 }) {
+  if (bold) {
+    const max = Math.max(0, ...rows.map((row) => row.heaviestLoad ?? 0));
+    return (
+      <div role="group" aria-label="Exercise categories" className="grid gap-1">
+        {rows.map(({ category, heaviestLoad }) => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={selected === category}
+            onClick={() => onSelect(category)}
+            className="category-bar grid min-h-12 grid-cols-[1fr_auto_auto] items-center gap-x-2 gap-y-1 rounded-md border border-transparent px-2 py-2 text-left text-sm font-bold hover:bg-muted"
+          >
+            <span>{category}</span>
+            <span className="tabular-nums">{heaviestLoad === null ? '—' : `${heaviestLoad} ${unit}`}</span>
+            <ChevronRight aria-hidden size={16} />
+            <span aria-hidden className="load-track col-span-3 h-2 overflow-hidden rounded-sm bg-muted">
+              <span className="block h-full bg-primary" style={{ width: `${max ? (heaviestLoad ?? 0) / max * 100 : 0}%` }} />
+            </span>
+          </button>
+        ))}
+      </div>
+    );
+  }
   return <>
     <div className="h-64 min-w-0" role="img" aria-label="Heaviest recorded set load by exercise category">
       <ResponsiveContainer width="100%" height="100%" minWidth={0}>

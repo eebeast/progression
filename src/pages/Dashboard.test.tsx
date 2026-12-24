@@ -47,6 +47,7 @@ function renderDashboard(over: Partial<WorkoutRepository> = {}) {
     observeCompletedSessions: () => of([completedPush]),
     observeActiveSession: () => of(null),
     observeBodyWeights: () => of([]),
+    observeRuns: () => of([]),
     reorderTemplates,
     startSession,
     discardSession: vi.fn().mockResolvedValue(undefined),
@@ -62,6 +63,25 @@ function renderDashboard(over: Partial<WorkoutRepository> = {}) {
   );
   return { reorderTemplates, startSession };
 }
+
+describe('Today weekly activity', () => {
+  it('counts a workout and run on the same date as one active day in Bold', () => {
+    const date = Date.now();
+    renderDashboard({
+      observeCompletedSessions: () => of([{ ...completedPush, date }]),
+      observeRuns: () => of([{ id: 'run', date, createdAt: date, distanceKm: 3, durationSeconds: 900 }]),
+    });
+    expect(screen.getByRole('region', { name: 'Weekly activity' })).toHaveTextContent('1 week');
+    expect(screen.getByText('1 active day')).toBeVisible();
+    expect(screen.getAllByRole('listitem')).toHaveLength(7);
+  });
+
+  it('keeps Classic focused on workout entry', () => {
+    renderDashboard({ observeSettings: () => of({ ...settings, uiStyle: 'classic' as const }) });
+    expect(screen.queryByRole('region', { name: 'Weekly activity' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Start workout' })).toBeVisible();
+  });
+});
 
 describe('Dashboard rotation', () => {
   it('shows every day in one list and drops the separate "Start a different workout" picker', () => {

@@ -21,18 +21,18 @@ features as delivered. Current decisions and remaining verification must be expl
 ## Solution
 
 Maintain one local-first React/Vite PWA with a quiet logging flow, a factual
-Dashboard, an editable Logbook and optional Supabase account sync. Preserve the
-original visual theme and stable workout identities. Record accepted behavior in
+Dashboard, an editable Logbook and optional Supabase account sync. Support Bold
+and Classic interfaces and preserve stable workout identities. Record accepted behavior in
 a current PRD, development guide, glossary and runnable setup documentation. Remove
 obsolete proposals from active docs and keep validation evidence separate from intentions.
 
 ## User Stories
 
 1. As a lifter, I want to open Today and see my training days, so that I can start logging quickly.
-2. As a lifter, I want the supplied four-day and three-day training presets, so that I can start with either routine.
+2. As a lifter, I want to begin with zero planned days, preview a two-day Full Body or three-day Push/Pull/Legs routine, or build my own. The four-day preset remains available under Plan options.
 3. As a returning user, I want installing a preset to retain previous plans and history, so that new configuration does not erase my records.
 4. As a lifter, I want to start any available day and reorder the rotation, so that my schedule remains flexible.
-5. As a lifter, I want plain exercise-name, sets and reps inputs in plan editing, so that I can maintain a day without a complex picker.
+5. As a lifter, I want to search a categorized library, reuse a saved exercise or create one with a muscle group, and review sets and reps or seconds before adding it.
 6. As a lifter, I want each new exercise to have a category, so that its records appear under an understandable group.
 7. As a lifter, I want familiar exercise aliases to resolve consistently, so that spelling variations do not hide my records.
 8. As a lifter, I want recorded exercise IDs kept separate unless I explicitly merge them, so that distinct histories are not silently combined.
@@ -92,10 +92,14 @@ obsolete proposals from active docs and keep validation evidence separate from i
 - Keep Today, Dashboard and Logbook as distinct user-facing responsibilities while
   preserving legacy route/module compatibility. The old analytics route redirects
   to Dashboard.
-- Preserve the existing tokens/theme and a responsive mobile/desktop shell.
+- Settings lets users switch between Bold console (default) and Classic independently
+  of light, dark or system appearance. Bold Today shows the current weekly streak
+  and active days this week, with the workout action above the exercise list.
+  Bold Dashboard leads with period totals and charts. Both styles use the same
+  recorded values and filters. Keep the mobile and desktop layouts responsive.
   The desktop pane scrolls within its fixed frame; chart accessibility tables must
   not enlarge the document or create horizontal mobile overflow.
-- Keep the requested four-day preset and plain plan-entry flow. Rest-timer controls,
+- Use a compact day editor and a separate searchable exercise library. Rest-timer controls,
   workout add-exercise forms and exercise-name dropdowns remain removed.
 - Plan duplication creates a new active day with a unique name and assignment IDs,
   while retaining its exercises and prescriptions; existing sessions remain unchanged.

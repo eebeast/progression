@@ -7,7 +7,7 @@ export const EXERCISE_CATALOG: { name: string; category: ExerciseCategory }[] = 
   { name: 'Barbell Bench Press', category: 'Chest' },
   { name: 'Push-ups', category: 'Chest' },
   { name: 'Incline Dumbbell Press', category: 'Chest' },
-  { name: 'Incline Barebell Press', category: 'Chest' },
+  { name: 'Incline Barbell Press', category: 'Chest' },
   { name: 'Dumbbell Bench Press', category: 'Chest' },
   { name: 'Dips', category: 'Chest' },
   { name: 'Weighted Dips', category: 'Chest' },
@@ -75,6 +75,7 @@ export const EXERCISE_CATALOG: { name: string; category: ExerciseCategory }[] = 
 const normalize = (name: string) => name.trim().toLowerCase().replace(/[-\s]+/g, ' ')
   .replace(/\bdumbell\b/g, 'dumbbell').replace(/\btricep(?:es)?\b/g, 'triceps').replace(/\bbicep\b/g, 'biceps');
 const aliases: Record<string, string> = {
+  'incline barebell press': 'incline barbell press',
   'barbell bent over row': 'barbell row', 'bent over barbell row': 'barbell row',
   'bench press': 'barbell bench press', 'ez bar biceps curl': 'ez bar curl',
   'push up': 'push ups', pushup: 'push ups', pushups: 'push ups',

@@ -6,6 +6,7 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      textColor: { primary: { DEFAULT: alpha('--primary-ink') } },
       colors: {
         background: alpha('--background'),
         foreground: alpha('--foreground'),

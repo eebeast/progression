@@ -89,12 +89,15 @@ updates matching in-progress session snapshots; completed session snapshots stay
 Legacy sessions without a snapshot fall back to their current template. Never backfill
 completed historical prescriptions from a plan that may have changed. This optional
 field requires no schema bump.
-The default program is the updated four-day Pull / Legs + Abs / Mix / Push plan.
-Plans also offers a three-day Push / Pull / Legs preset.
+Startup seeds settings only. Zero planned days is valid. Plans offers editable Full Body
+A/B and Push / Pull / Legs starters, plus a blank start and an optional four-day preset.
+The catalog stays virtual until a movement is saved. Opening a starter creates no records.
 `installFourDayPlan` and `installThreeDayPlan` archive previous days rather than deleting
-them; `observeTemplates` hides archived days unless explicitly requested. Keep exercise entry as one plain name
-field with sets/reps: no dropdown, datalist or autocomplete suggestions. Reuse an
-unambiguous matching exercise/verified catalog alias internally. The workout screen shows the session's planned
+them. `observeTemplates` hides archived days unless explicitly requested. Add exercise opens
+a searchable library with category filters. Custom exercises require a plain name and a
+muscle group. Keep search suggestions separate from identity matching. Use `savePlanDraft`
+to save changed days, new exercises and an optional session atomically.
+The workout screen shows the session's planned
 exercises without an add-exercise form. Rest timer controls are removed from workout
 and plan editing screens. Workout weight/reps/time inputs must not autofocus, so mobile
 keyboards open only after the user taps a field. Keep stored timer fields compatible
@@ -104,6 +107,11 @@ Repository tests use `fake-indexeddb` and cover import/export, rollback, seeding
 concurrent set numbering, and session snapshots.
 
 ## Feature map
+
+- **Temporary exercise cleanup** — `/settings?migration=exercise-names` is an explicit
+  review and backup flow. It runs only after user confirmation. See
+  `docs/exercise-name-migration.md` for rehearsal, production checks and removal.
+  Regular plan editing never consolidates historical records.
 
 - **Plan files** — Plans page offers per-plan/all-plan JSON export and import with
   preview (`components/PlanTransfer.tsx`, `utils/planSharing.ts`). Format:
@@ -135,6 +143,11 @@ concurrent set numbering, and session snapshots.
   between top-set weight and working-set count. Facts only: **no** trend/projection/average;
   renders "Not enough data yet" below 2 sessions. Recharts 3.x: type a custom Tooltip
   `content` fn as `TooltipContentProps` with default generics or `tsc -b` rejects it.
+- **Interface style** — Settings saves `uiStyle?` independently of light/dark mode.
+  Bold is the fallback for older settings. Scope activity styles to
+  `[data-ui-style='bold']` in `src/activity.css`. Bold Today shows weekly streak
+  and active days using the same `activityStreaks` facts as Dashboard. Classic
+  keeps the earlier layout. The default accent key `blue` means lime in Bold.
 - **Dashboard and Logbook** — `/activity` shows charts and separate streak/calendar
   cards. `/history` (Logbook) owns exercise/run/body-weight records and type filters,
   including an empty Cycles filter until cycling logging exists. Calendar dates link

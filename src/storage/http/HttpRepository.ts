@@ -25,6 +25,7 @@ import type {
   NewRunInput,
   NewSetInput,
   Observable,
+  PlanDraft,
   SessionMeta,
   SharedPlanInput,
   TemplateInput,
@@ -49,6 +50,9 @@ export class HttpRepository implements WorkoutRepository {
   }
 
   // exercises
+  exerciseMigrationData(): Promise<import('../exerciseMigration').MigrationData> { return TODO(); }
+  applyExerciseMigration(_before: import('../exerciseMigration').MigrationData,
+    _choices: import('../exerciseMigration').NameChoice[]): Promise<void> { return TODO(); }
   listExercises(): Promise<Exercise[]> {
     return TODO();
   }
@@ -62,6 +66,7 @@ export class HttpRepository implements WorkoutRepository {
   mergeExercises(_source: string, _target: string): Promise<void> { return TODO(); }
 
   // templates
+  savePlanDraft(_draft: PlanDraft): Promise<{ sessionId?: string }> { return TODO(); }
   installFourDayPlan(): Promise<void> { return TODO(); }
   installThreeDayPlan(): Promise<void> { return TODO(); }
   observeTemplates(_includeArchived?: boolean): Observable<WorkoutTemplate[]> {

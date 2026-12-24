@@ -1,0 +1,233 @@
+/* The same recorded values drive both views. Scope the poster styling to Bold. */
+[data-ui-style='bold'] {
+  .activity-title h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .activity-title p {
+    @apply text-xs font-bold uppercase tracking-wider;
+  }
+
+  .activity-title h1::after {
+    content: '';
+    display: inline-block;
+    width: 0.72em;
+    height: 0.72em;
+    margin-left: 0.35em;
+    transform: skewX(-20deg);
+    background: linear-gradient(90deg, var(--primary) 50%, transparent 50% 65%, var(--coral) 65%);
+  }
+
+  .activity-panel, .exercise-progress {
+    @apply rounded-xl border-2 border-border bg-card;
+  }
+
+  .exercise-progress {
+    @apply p-4;
+  }
+
+  .activity-panel h2, .exercise-progress > p {
+    @apply text-2xl font-extrabold leading-tight text-foreground;
+    font-family: var(--display-font);
+  }
+
+  .activity-panel h3, .running-summary dd {
+    @apply text-xl font-extrabold leading-tight;
+    font-family: var(--display-font);
+  }
+
+  .chart-switch {
+    @apply gap-1 rounded-xl border-2 border-border bg-card p-1;
+  }
+
+  .chart-switch button {
+    @apply min-h-10 rounded-md border-0 text-xs font-bold uppercase tracking-wide;
+  }
+
+  .chart-switch button[aria-pressed='true'] {
+    @apply bg-primary text-primary-foreground shadow-none;
+  }
+
+  .stat-tile {
+    @apply relative isolate overflow-hidden;
+  }
+
+  .stat-tile h2 {
+    @apply text-xs font-extrabold tracking-wider;
+    font-family: inherit;
+  }
+
+  .stat-tile :is(h2, p, span, svg) {
+    color: inherit;
+  }
+
+  .stat-tile svg {
+    @apply pointer-events-none absolute -right-2 -top-2 -z-10 h-20 w-20 opacity-15;
+  }
+
+  .stat-value {
+    @apply mt-1 text-5xl font-extrabold uppercase leading-none tabular-nums;
+    font-family: var(--display-font);
+    overflow-wrap: anywhere;
+  }
+
+  .stat-value span {
+    @apply text-xl font-bold;
+  }
+
+  @media (max-width: 359px) {
+    .ui-dashboard .stat-value {
+      @apply text-4xl;
+    }
+
+    .ui-dashboard .stat-value span {
+      @apply text-base;
+    }
+
+    .activity-title button {
+      @apply px-2 text-xs;
+    }
+
+    .activity-totals .stat-tile h2 {
+      font-family: var(--display-font);
+      font-size: 0.875rem;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .today-actions button {
+      @apply px-1 text-sm;
+    }
+
+    .activity-totals .stat-tile {
+      @apply px-2 py-3;
+    }
+
+    .activity-totals .stat-tile > div {
+      @apply mb-1 min-h-8 items-start;
+    }
+
+    .activity-totals h2 {
+      @apply text-[11px] leading-4 tracking-normal;
+      overflow-wrap: anywhere;
+    }
+
+    .activity-totals svg {
+      @apply h-12 w-12;
+    }
+
+    .activity-totals .stat-value {
+      @apply text-3xl;
+    }
+
+    .activity-totals .stat-value span {
+      @apply ml-1 text-sm;
+    }
+
+    .activity-totals .stat-tile > p:last-child {
+      @apply sr-only;
+    }
+  }
+
+  .tile-accent, .streak-stats > div:first-child {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .tile-coral {
+    color: #101115;
+    background: var(--coral);
+  }
+
+  .tile-ink {
+    background: #17191e;
+    color: #f4f3ee;
+  }
+
+  .streak-panel {
+    @apply flex flex-col justify-between gap-4;
+  }
+
+  .streak-stats, .streak-panel > p {
+    @apply mt-0;
+  }
+
+  .streak-stats > div:first-child :is(p, span) {
+    color: inherit;
+  }
+
+  .streak-stats > div > p:first-child {
+    @apply font-bold uppercase tracking-wide;
+  }
+
+  .day-mark {
+    @apply mt-1 flex h-4 items-center justify-center rounded;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
+
+  .active-day {
+    @apply bg-primary text-primary-foreground;
+  }
+
+  .category-bar[aria-pressed='true'] {
+    @apply border-foreground bg-muted;
+  }
+
+  .category-bar[aria-pressed='true'] .load-track {
+    @apply bg-card;
+  }
+
+  .category-bar[aria-pressed='true'] .load-track > span {
+    background: var(--coral);
+  }
+
+  .chart-empty {
+    @apply min-h-36 border-2 border-dashed border-border;
+  }
+
+  .chart-plot {
+    @apply rounded-lg bg-background py-2 pr-2;
+    --plot: var(--primary-ink);
+  }
+
+  .chart-plot .recharts-cartesian-axis-tick-value {
+    @apply font-bold;
+  }
+
+  .chart-plot .recharts-line-curve {
+    stroke: var(--plot);
+    stroke-width: 3.5;
+  }
+
+  .chart-plot .recharts-line-dot {
+    fill: var(--plot);
+    stroke: var(--background);
+    stroke-width: 1.5;
+    r: 4px;
+  }
+
+  .chart-plot .recharts-active-dot circle {
+    fill: var(--coral);
+  }
+
+  .chart-tooltip {
+    @apply border-2 border-foreground font-bold;
+  }
+}
+
+/* The default lime bars need an ink background even in the light palette. */
+:root:not(.dark)[data-ui-style='bold'][data-accent='blue'] .load-track {
+  background: #34363e;
+}
+
+:root:not(.dark)[data-ui-style='bold'][data-accent='blue'] .chart-plot {
+  --background: #17191e;
+  --foreground: #f4f3ee;
+  --muted-foreground: #bdc0cc;
+  --card: #17191e;
+  --border: #515460;
+  --muted: #40434d;
+  --plot: var(--primary);
+  color: var(--foreground);
+}

@@ -17,6 +17,20 @@ const accepted = (operation: Operation): RemoteRecord[] => operation.mutations.m
 afterEach(() => { repositories.forEach((value) => value.close()); repositories.length = 0; });
 
 describe('account outbox', () => {
+  it('requires a clean sync before a reviewed migration and queues the resulting change', async () => {
+    const a = repo();
+    const id = await a.createExercise({ name: 'Dumbell Curl', category: 'Arms' });
+    const before = await a.exerciseMigrationData();
+    const choices = [{ id, name: 'Dumbbell Curl' }];
+    await expect(a.applyExerciseMigration(before, choices)).rejects.toThrow(/syncing/);
+    const create = (await a.nextOperation(Date.now()))!;
+    await a.acknowledge(create, { status: 'accepted', records: accepted(create) });
+    await a.applyExerciseMigration(before, choices);
+    const operation = (await a.nextOperation(Date.now()))!;
+    expect(operation.mutations).toHaveLength(1);
+    expect(operation.mutations[0]).toMatchObject({ store: 'exercises', id, baseVersion: 1, data: { name: 'Dumbbell Curl' } });
+  });
+
   it('persists one atomic operation across restart and retains it until acknowledgement', async () => {
     const name = crypto.randomUUID(); const a = repo(name);
     await a.createRun({ date: 1, distanceKm: 5, durationSeconds: 1500 });

@@ -16,6 +16,7 @@ it('gives every predefined movement a display group', () => {
 
 // Original shipped program: these records predate explicit category metadata.
 it.each([
+  ['Incline Barebell Press', 'Chest'], ['Incline Barbell Press', 'Chest'],
   ['Bench Press', 'Chest'], ['Incline DB Press', 'Chest'],
   ['Overhead Press', 'Compound'], ['Lateral Raise', 'Shoulder'],
   ['Skullcrusher', 'Arms'], ['Triceps Pushdown', 'Arms'],

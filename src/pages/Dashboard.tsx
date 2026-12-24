@@ -17,29 +17,30 @@ import { greeting } from '@/utils/format';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { TodayEntries } from '@/components/TodayEntries';
-import type { WorkoutSession, WorkoutTemplate } from '@/types';
+import { TodayActivity } from '@/components/ActivityWeek';
+import type { WorkoutTemplate } from '@/types';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const repo = useRepo();
-  const { settings } = useSettings();
+  const { settings, loading } = useSettings();
 
   const templates =
     useObservable(() => repo.observeTemplates(), [repo]) ?? ([] as WorkoutTemplate[]);
-  const completed =
-    useObservable(() => repo.observeCompletedSessions(), [repo]) ?? ([] as WorkoutSession[]);
+  const completed = useObservable(() => repo.observeCompletedSessions(), [repo]);
+  const bold = !loading && settings.uiStyle !== 'classic';
   const active = useObservable(() => repo.observeActiveSession(), [repo]);
 
   const [confirmDiscard, setConfirmDiscard] = React.useState(false);
 
   const today = React.useMemo(
-    () => deriveTodayTemplate(templates, completed[0] ?? null),
+    () => deriveTodayTemplate(templates, completed?.[0] ?? null),
     [templates, completed],
   );
   // The template we last finished — it anchors the rotation (today is the one
   // after it) and stays pinned when the upcoming days are reordered.
   const anchor = React.useMemo(
-    () => templates.find((t) => t.id === completed[0]?.templateId) ?? null,
+    () => templates.find((t) => t.id === completed?.[0]?.templateId) ?? null,
     [templates, completed],
   );
   // The rotation as reorderable days: index 0 is today, then tomorrow, next, …
@@ -73,13 +74,23 @@ export default function Dashboard() {
     setConfirmDiscard(false);
   };
 
+  const actionClass = bold
+    ? 'mt-4 w-full bg-[#101115] text-white hover:bg-black active:bg-black'
+    : 'mt-4 w-full sm:w-auto sm:px-10';
+  const startButton = today && (
+    <Button size="lg" className={actionClass} onClick={() => begin(today)}>
+      <Play className="h-5 w-5" />
+      Start workout
+    </Button>
+  );
+
   return (
     <div className="ui-dashboard mx-auto w-full max-w-md md:max-w-3xl xl:max-w-5xl">
       <header
         className="ui-dashboard-header flex items-end justify-between px-5 pb-3 pt-5"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 1rem)' }}
       >
-        <div>
+        <div className="min-w-0 break-words">
           <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">{greeting()}</p>
           <h1 className="mt-1 text-5xl font-extrabold leading-[0.9] tracking-tight sm:text-6xl">
             {settings.userName || 'Athlete'}
@@ -89,12 +100,13 @@ export default function Dashboard() {
           type="button"
           aria-label="Settings"
           onClick={() => navigate('/settings')}
-          className="flex h-11 w-11 items-center justify-center rounded-md border-2 border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
         >
           <SettingsIcon className="h-5 w-5" />
         </button>
       </header>
 
+      {bold && completed && <TodayActivity sessions={completed} />}
       <TodayEntries />
 
       <div className="grid items-start gap-6 px-5 py-4 xl:grid-cols-[1.15fr_1fr]">
@@ -105,7 +117,7 @@ export default function Dashboard() {
               <h2 className="mt-1 text-xl font-bold">{active.templateName}</h2>
               <Button
                 size="lg"
-                className="mt-4 w-full bg-background font-extrabold uppercase text-foreground hover:bg-background/90 sm:w-auto sm:px-10"
+                className={actionClass}
                 onClick={() => navigate(`/workout/${active.id}`)}
               >
                 <Play className="h-5 w-5" />
@@ -124,7 +136,7 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setConfirmDiscard(true)}
-                  className="mt-3 flex w-full items-center justify-center gap-1.5 py-2 text-sm font-medium text-muted-foreground hover:text-destructive"
+                  className="mt-3 flex w-full items-center justify-center gap-1.5 py-2 text-sm font-medium hover:underline"
                 >
                   <Trash2 className="h-4 w-4" />
                   Discard workout
@@ -147,26 +159,22 @@ export default function Dashboard() {
                   {today.exercises.length} exercises
                 </span>
               </div>
+              {bold && startButton}
               <div className="mt-5 divide-y divide-primary-foreground/20 border-y border-primary-foreground/20">
                 {[...today.exercises].sort((a, b) => a.order - b.order).map((exercise, index) => <div className="flex items-center justify-between gap-4 py-3" key={exercise.assignmentId ?? `${exercise.exerciseId}-${index}`}>
                   <span className="text-sm">{exercise.name}</span>
                   <span className="shrink-0 text-sm font-semibold tabular-nums opacity-70">{exercise.targetSets} × {exercise.targetRepRange}</span>
                 </div>)}
               </div>
-              <Button
-                size="lg"
-                className="mt-4 w-full bg-background font-extrabold uppercase text-foreground hover:bg-background/90 sm:w-auto sm:px-10"
-                onClick={() => begin(today)}
-              >
-                <Play className="h-5 w-5" />
-                Start workout
-              </Button>
+              {!bold && startButton}
             </CardContent>
           </Card>
         ) : (
           <Card>
             <CardContent className="pt-4 text-center">
               <p className="text-sm text-muted-foreground">No workout plans yet.</p>
+              <h2 className="mt-2 text-2xl font-bold">Build your first plan</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Choose a 2-day or 3-day template, or start from scratch.</p>
               <Button className="mt-3 w-full" onClick={() => navigate('/templates')}>
                 Create a plan
               </Button>

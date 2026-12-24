@@ -26,17 +26,17 @@ test('activity dashboard charts are readable on desktop, mobile and dark themes'
   await page.goto('/');
   await page.getByLabel('Your name').fill('Dashboard preview');
   await page.getByRole('button', { name: 'Get started' }).click();
-  await expect(page.getByRole('button', { name: 'Start workout', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create a plan', exact: true })).toBeVisible();
   // Seed only this isolated browser context; no personal browser data is touched.
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('workout-tracker');
       request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
     });
-    const exercises = await new Promise<{ id: string; name: string }[]>((resolve, reject) => {
-      const request = db.transaction('exercises').objectStore('exercises').getAll();
-      request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
-    });
+    const exercises = ['Barbell Bench Press', 'Weighted Pull-ups', 'Barbell Squat', 'Romanian Deadlift']
+      .map((name, i) => ({ id: 'fixture-' + i, name, createdAt: 1 }));
+    const seed = db.transaction('exercises', 'readwrite');
+    for (const exercise of exercises) seed.objectStore('exercises').put(exercise);
     const monday = new Date(); monday.setHours(12, 0, 0, 0); monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
     const day = (offset: number) => { const date = new Date(monday); date.setDate(date.getDate() + offset); return date.getTime(); };
     const tx = db.transaction(['sessions', 'logs', 'runs', 'bodyWeights'], 'readwrite');
@@ -99,16 +99,16 @@ test('old and new Bench Press IDs share every recorded load and exercise history
   await page.goto('/');
   await page.getByLabel('Your name').fill('History mapping check');
   await page.getByRole('button', { name: 'Get started' }).click();
-  await expect(page.getByRole('button', { name: 'Start workout', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create a plan', exact: true })).toBeVisible();
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('workout-tracker');
       request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
     });
-    const exercises = await new Promise<{ id: string; name: string }[]>((resolve, reject) => {
-      const request = db.transaction('exercises').objectStore('exercises').getAll();
-      request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error);
-    });
+    const exercises = ['Barbell Bench Press', 'Weighted Pull-ups', 'Barbell Squat', 'Romanian Deadlift']
+      .map((name, i) => ({ id: 'fixture-' + i, name, createdAt: 1 }));
+    const seed = db.transaction('exercises', 'readwrite');
+    for (const exercise of exercises) seed.objectStore('exercises').put(exercise);
     const current = exercises.find((exercise) => exercise.name === 'Barbell Bench Press')!;
     const now = Date.now(); const oldDate = now - 400 * 86_400_000;
     const tx = db.transaction(['exercises', 'sessions', 'logs'], 'readwrite');

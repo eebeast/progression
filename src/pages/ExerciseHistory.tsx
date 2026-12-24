@@ -82,7 +82,7 @@ export default function ExerciseHistory() {
         </div>
 
         {/* Progress — one point per session; facts only, no trend line */}
-        <div>
+        <div className="exercise-progress">
           <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Progress
           </p>
