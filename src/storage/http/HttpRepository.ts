@@ -50,6 +50,9 @@ export class HttpRepository implements WorkoutRepository {
   }
 
   // exercises
+  exerciseMigrationData(): Promise<import('../exerciseMigration').MigrationData> { return TODO(); }
+  applyExerciseMigration(_before: import('../exerciseMigration').MigrationData,
+    _choices: import('../exerciseMigration').NameChoice[]): Promise<void> { return TODO(); }
   listExercises(): Promise<Exercise[]> {
     return TODO();
   }

@@ -122,6 +122,9 @@ export interface WorkoutRepository {
   ensureSeeded(): Promise<void>;
 
   // exercises (global library)
+  exerciseMigrationData(): Promise<import('./exerciseMigration').MigrationData>;
+  applyExerciseMigration(before: import('./exerciseMigration').MigrationData,
+    choices: import('./exerciseMigration').NameChoice[]): Promise<void>;
   listExercises(): Promise<Exercise[]>;
   bulkCreateExercises(list: Exercise[]): Promise<void>;
   observeExercises(): Observable<Exercise[]>;

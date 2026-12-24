@@ -20,6 +20,7 @@ import { newId } from '@/utils/format';
 import { DEFAULT_SETTINGS, PROGRAM, THREE_DAY_PROGRAM } from '@/storage/defaults';
 import { configuredCategory, EXERCISE_CATEGORIES } from '@/utils/muscleGroups';
 import { exerciseHistoryIds, reusableExercise } from '@/utils/exerciseHistory';
+import { planExerciseMigration, type MigrationData, type NameChoice } from '../exerciseMigration';
 import type {
   LastPerformed,
   ImportOptions,
@@ -336,6 +337,30 @@ export class DexieRepository implements WorkoutRepository, SyncRepository {
   }
 
   /* ----------------------------- exercises ----------------------------- */
+
+  async exerciseMigrationData(): Promise<MigrationData> {
+    return this.db.transaction('r', this.db.tables, async () => ({
+      exercises: await this.db.exercises.toArray(), templates: await this.db.templates.toArray(),
+      sessions: await this.db.sessions.toArray(), logs: await this.db.logs.toArray(),
+    }));
+  }
+
+  async applyExerciseMigration(before: MigrationData, choices: NameChoice[]): Promise<void> {
+    await this.mutate(async () => {
+      const current = await this.exerciseMigrationData();
+      if (canonicalJson(current) !== canonicalJson(before)) throw new Error('Data changed. Refresh the preview first.');
+      if (current.sessions.some(s => s.status === 'active')) throw new Error('Finish the active workout before migrating.');
+      if (this.accountIdentity && (await this.db.syncConflicts.count() || await this.db.outbox.count())) {
+        throw new Error('Finish syncing and resolve conflicts before migrating.');
+      }
+      // Large histories can span several normal sync operations. Local changes stay atomic.
+      const { updates } = planExerciseMigration(current, choices, Date.now());
+      await this.db.exercises.bulkPut(updates.exercises);
+      await this.db.templates.bulkPut(updates.templates);
+      await this.db.sessions.bulkPut(updates.sessions);
+      await this.db.logs.bulkPut(updates.logs);
+    }, true);
+  }
 
   listExercises(): Promise<Exercise[]> {
     return this.db.exercises.toArray();
