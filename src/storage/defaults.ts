@@ -68,7 +68,7 @@ export const PROGRAM: {
     name: 'Push', estimatedMinutes: 60,
     exercises: [
       { name: 'Barbell Bench Press', targetSets: 3, targetRepRange: '6–10' },
-      { name: 'Incline Barebell Press', targetSets: 3, targetRepRange: '8–12' },
+      { name: 'Incline Barbell Press', targetSets: 3, targetRepRange: '8–12' },
       { name: 'Standing Overhead Press', targetSets: 3, targetRepRange: '6–10' },
       { name: 'Dumbbell Lateral Raise', targetSets: 3, targetRepRange: '12–20' },
       { name: 'Dips', targetSets: 2, targetRepRange: '8–12' },
