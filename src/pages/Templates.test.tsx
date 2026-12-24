@@ -27,6 +27,13 @@ function planFile(text = contents) {
 afterEach(() => vi.restoreAllMocks());
 
 describe('Plans import/export', () => {
+  it('offers optional starters, the exercise library and blank setup before any days exist', () => {
+    setup([]);
+    for (const name of ['Preview 2-day plan', 'Preview 3-day plan', 'Start from scratch', 'Exercise library']) {
+      expect(screen.getByRole('button', { name })).toBeVisible();
+    }
+  });
+
   it('previews instructions and duplicate notice before adding copies', async () => {
     const { user, importPlans } = setup();
     await user.upload(screen.getByLabelText('Choose plans file'), planFile());
