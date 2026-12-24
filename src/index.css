@@ -121,7 +121,6 @@
   --primary-ink: #425b00;
   --ring: #496400;
 }
-
 @layer base {
   * {
     @apply border-border;
