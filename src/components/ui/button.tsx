@@ -26,25 +26,17 @@ const sizes: Record<Size, string> = {
 };
 
 /**
- * Radius grammar: high-emphasis filled actions (primary/destructive) and large
- * CTAs are full pills — the signature action shape. Subtle buttons get a 10px
- * radius; icon buttons stay round.
+ * Compact squared controls match the high-contrast training console theme.
  */
-function radiusFor(variant: Variant, size: Size): string {
-  const filled = variant === 'primary' || variant === 'destructive';
-  if (filled || size === 'lg' || size === 'icon') return 'rounded-full';
-  return 'rounded-md';
-}
-
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = 'primary', size = 'default', ...props }, ref) => {
     return (
       <button
         ref={ref}
         className={cn(
-          'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-semibold',
+          'inline-flex select-none items-center justify-center gap-2 whitespace-nowrap font-extrabold uppercase tracking-wide',
           'transition active:scale-[0.95] disabled:pointer-events-none disabled:opacity-50',
-          radiusFor(variant, size),
+          'rounded-md',
           variants[variant],
           sizes[size],
           className,

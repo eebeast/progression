@@ -1,46 +1,45 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@300;400;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Apple-derived: single blue accent, near-black ink, parchment + white cards. */
-  --background: #f5f5f7;
+  /* Bold training console: ink, graphite, electric lime and signal coral. */
+  --background: #f0f0eb;
   --card: #ffffff;
-  --card-foreground: #1d1d1f;
-  --foreground: #1d1d1f;
-  --muted: #ececee;
-  --muted-foreground: #6e6e73;
-  --border: #dddde0;
-  --input: #dddde0;
-  --primary: #0066cc;
-  --primary-foreground: #ffffff;
-  --ring: #0071e3;
+  --card-foreground: #111216;
+  --foreground: #111216;
+  --muted: #e3e4de;
+  --muted-foreground: #5f6265;
+  --border: #c9cbc5;
+  --input: #c9cbc5;
+  --primary: #c3ff32;
+  --primary-foreground: #101108;
+  --ring: #c3ff32;
   --success: #248a3d;
   --success-foreground: #ffffff;
-  --destructive: #d70015;
-  --destructive-foreground: #ffffff;
-  --radius: 1.25rem;
+  --destructive: #ff583d;
+  --destructive-foreground: #111216;
+  --radius: 0.9rem;
 }
 
 .dark {
-  /* Apple's dark tiles extended into a full dark theme. */
-  --background: #1c1c1e;
-  --card: #2a2a2c;
-  --card-foreground: #f5f5f7;
-  --foreground: #f5f5f7;
-  --muted: #2f2f31;
-  --muted-foreground: #98989d;
-  --border: #3a3a3c;
-  --input: #3a3a3c;
-  --primary: #2997ff;
-  --primary-foreground: #ffffff;
-  --ring: #2997ff;
+  --background: #0b0c0f;
+  --card: #17191e;
+  --card-foreground: #f4f3ee;
+  --foreground: #f4f3ee;
+  --muted: #24262d;
+  --muted-foreground: #a0a2ac;
+  --border: #30323a;
+  --input: #30323a;
+  --primary: #c3ff32;
+  --primary-foreground: #101108;
+  --ring: #c3ff32;
   --success: #30d158;
   --success-foreground: #06210f;
-  --destructive: #ff453a;
-  --destructive-foreground: #ffffff;
+  --destructive: #ff583d;
+  --destructive-foreground: #101108;
 }
 
 /*
@@ -99,6 +98,8 @@
     font-feature-settings: 'ss03';
     /* Prevent overscroll bounce revealing wrong color */
     overscroll-behavior-y: none;
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
   }
 
   /* Tighter optical tracking on titles. */
@@ -106,7 +107,10 @@
   h2,
   h3,
   h4 {
-    letter-spacing: -0.02em;
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
   }
 
   /* Inputs at >=16px to avoid iOS zoom */
@@ -120,6 +124,11 @@
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
+}
+
+.app-shell-background {
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 12%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
 @media (prefers-reduced-motion: reduce) {

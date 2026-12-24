@@ -38,7 +38,7 @@ export default function Templates() {
   };
 
   const renderPlan = (template: WorkoutTemplate, index: number, archived = false) => (
-    <article className="rounded-xl border border-border bg-card p-4 sm:p-5" key={template.id}>
+    <article className="rounded-md border-2 border-border bg-card p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.2)] sm:p-5" key={template.id}>
       <div className="flex items-center gap-2">
         <button className="flex min-w-0 flex-1 items-center justify-between gap-3 text-left" onClick={() => navigate(`/templates/${template.id}`)}>
           <div className="min-w-0">
@@ -52,7 +52,7 @@ export default function Templates() {
           type="button"
           aria-label={`Duplicate ${template.name}`}
           disabled={busy || duplicating !== null}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-muted disabled:opacity-40"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-border text-primary hover:border-primary hover:bg-muted disabled:opacity-40"
           onClick={async () => {
             if (duplicating) return;
             setDuplicating(template.id);
@@ -71,7 +71,7 @@ export default function Templates() {
         <button
           type="button"
           aria-label={`Export ${template.name}`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-primary hover:bg-muted"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border-2 border-border text-primary hover:border-primary hover:bg-muted"
           onClick={() => {
             setExportError('');
             try {
