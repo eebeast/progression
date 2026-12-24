@@ -94,6 +94,11 @@ export default function SettingsPage() {
       <PageHeader title="Settings" />
 
       <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-5">
+        {import.meta.env.DEV && (
+          <a href="/settings?preview=band" className="rounded-xl border border-border bg-card p-4 font-bold">
+            Bluetooth band · Local prototype
+          </a>
+        )}
         <CloudSection />
         <InstallSection />
         <Row label="Name">
