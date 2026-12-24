@@ -160,7 +160,10 @@ export default function SettingsPage() {
 
         <Row label="Accent">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {ACCENTS.map((a) => {
+            {ACCENTS.map((accent) => {
+              const a = settings.uiStyle !== 'classic' && accent.key === 'blue'
+                ? { ...accent, label: 'Lime', color: '#c3ff32' }
+                : accent;
               const active = settings.accent === a.key;
               return (
                 <button

@@ -16,7 +16,7 @@ export function TodayEntries() {
   const [saved, setSaved] = React.useState<string>();
   const latest = weights?.reduce<BodyWeightEntry | undefined>((value, next) => !value || next.date > value.date || next.date === value.date && next.createdAt > value.createdAt ? next : value, undefined);
   return <section aria-label="Log activity" className="mx-5 mb-2 mt-4">
-    {!entry ? <div className="grid grid-cols-2 gap-3">
+    {!entry ? <div className="today-actions grid grid-cols-2 gap-3">
       <Button variant="outline" onClick={() => { setEntry('run'); setSaved(undefined); }}><Footprints className="h-4 w-4" />Add run</Button>
       <Button variant="outline" onClick={() => { setEntry('weight'); setSaved(undefined); }}><Scale className="h-4 w-4" />Add weight</Button>
     </div> : <div className="max-w-xl">

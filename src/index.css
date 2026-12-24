@@ -22,6 +22,9 @@
   --destructive: #ff583d;
   --destructive-foreground: #111216;
   --radius: 0.9rem;
+  --display-font: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --coral: #ff603e;
+  --primary-ink: var(--primary);
 }
 
 .dark {
@@ -113,6 +116,12 @@
   --destructive-foreground: #ffffff;
 }
 
+/* Lime is a fill. Use darker ink for links and focus on light surfaces. */
+:root:not(.dark)[data-ui-style='bold'][data-accent='blue'] {
+  --primary-ink: #425b00;
+  --ring: #496400;
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -140,7 +149,7 @@
   h2,
   h3,
   h4 {
-    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    font-family: var(--display-font);
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: -0.015em;
@@ -164,7 +173,8 @@
   background-size: 18px 18px;
 }
 
-[data-ui-style='classic'] body {
+[data-ui-style='classic'] body,
+[data-ui-style='classic'] .app-shell-background {
   background-image: none;
 }
 

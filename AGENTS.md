@@ -135,6 +135,11 @@ concurrent set numbering, and session snapshots.
   between top-set weight and working-set count. Facts only: **no** trend/projection/average;
   renders "Not enough data yet" below 2 sessions. Recharts 3.x: type a custom Tooltip
   `content` fn as `TooltipContentProps` with default generics or `tsc -b` rejects it.
+- **Interface style** — Settings saves `uiStyle?` independently of light/dark mode.
+  Bold is the fallback for older settings. Scope activity styles to
+  `[data-ui-style='bold']` in `src/activity.css`. Bold Today shows weekly streak
+  and active days using the same `activityStreaks` facts as Dashboard. Classic
+  keeps the earlier layout. The default accent key `blue` means lime in Bold.
 - **Dashboard and Logbook** — `/activity` shows charts and separate streak/calendar
   cards. `/history` (Logbook) owns exercise/run/body-weight records and type filters,
   including an empty Cycles filter until cycling logging exists. Calendar dates link

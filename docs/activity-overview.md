@@ -6,6 +6,16 @@ separate activity calendar card. Run and body-weight record lists live only in *
 as a chart rather than a record list or latest-weight card. Existing route URLs
 remain supported; `/analytics` redirects to `/activity`.
 
+In **Settings → Interface style**, Bold console puts period totals and charts
+first. Category rows combine a proportional bar, the recorded load and a button
+to open the exercises. A dash means no recorded load. A logged zero shows its
+unit. Classic keeps the separate category chart and buttons, with the streak
+and calendar above the charts. Both styles support light, dark and system themes.
+
+Bold Today shows the current weekly streak and Monday–Sunday activity marks.
+Each date with a completed workout or run gets one check. Start workout appears
+above the exercise list so the new cards leave the action within reach.
+
 ## Recording and finding activity
 
 Today (`/`) has **Add run** and **Add weight** buttons beside the workout entry flow.

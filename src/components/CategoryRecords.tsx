@@ -16,7 +16,7 @@ export function CategoryRecords({ category, exercises, sessions, logs, unit }: {
     return { ...exercise, points };
   });
   const recordedCount = rows.filter((exercise) => exercise.points.length > 0).length;
-  return <section className="scroll-mt-20 rounded-xl border border-border bg-card p-5" aria-label={`${category} exercise records`}>
+  return <section className="activity-panel scroll-mt-20 rounded-xl border border-border bg-card p-5" aria-label={`${category} exercise records`}>
     <h2 className="text-lg font-semibold">{category} · Exercise records</h2>
     <p className="mt-1 text-xs text-muted-foreground">{rows.length} exercises · {recordedCount} with recorded loads. All completed history and all exercises, independent of dashboard filters. Warm-ups excluded.</p>
     <div className="mt-5 grid gap-4 md:grid-cols-2">{rows.map((exercise) => {

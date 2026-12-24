@@ -21,8 +21,8 @@ features as delivered. Current decisions and remaining verification must be expl
 ## Solution
 
 Maintain one local-first React/Vite PWA with a quiet logging flow, a factual
-Dashboard, an editable Logbook and optional Supabase account sync. Preserve the
-original visual theme and stable workout identities. Record accepted behavior in
+Dashboard, an editable Logbook and optional Supabase account sync. Support Bold
+and Classic interfaces and preserve stable workout identities. Record accepted behavior in
 a current PRD, development guide, glossary and runnable setup documentation. Remove
 obsolete proposals from active docs and keep validation evidence separate from intentions.
 
@@ -92,7 +92,11 @@ obsolete proposals from active docs and keep validation evidence separate from i
 - Keep Today, Dashboard and Logbook as distinct user-facing responsibilities while
   preserving legacy route/module compatibility. The old analytics route redirects
   to Dashboard.
-- Preserve the existing tokens/theme and a responsive mobile/desktop shell.
+- Settings lets users switch between Bold console (default) and Classic independently
+  of light, dark or system appearance. Bold Today shows the current weekly streak
+  and active days this week, with the workout action above the exercise list.
+  Bold Dashboard leads with period totals and charts. Both styles use the same
+  recorded values and filters. Keep the mobile and desktop layouts responsive.
   The desktop pane scrolls within its fixed frame; chart accessibility tables must
   not enlarge the document or create horizontal mobile overflow.
 - Keep the requested four-day preset and plain plan-entry flow. Rest-timer controls,

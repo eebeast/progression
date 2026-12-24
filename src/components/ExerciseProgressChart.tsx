@@ -47,7 +47,7 @@ export function ExerciseProgressChart({
     if (!active || !payload || payload.length === 0) return null;
     const p = payload[0].payload as (typeof data)[number];
     return (
-      <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-sm">
+      <div className="chart-tooltip rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-sm">
         {metric === 'weight'
           ? `${formatDate(p.date)}: ${p.weight}${unit} × ${p.reps}`
           : `${formatDate(p.date)}: ${p.count} working set${p.count === 1 ? '' : 's'}`}
@@ -57,7 +57,7 @@ export function ExerciseProgressChart({
 
   return (
     <div>
-      <div className="mb-2 flex gap-2">
+      <div className="chart-switch mb-2 flex gap-2">
         {(
           [
             ['weight', 'Top set weight'],
@@ -84,7 +84,7 @@ export function ExerciseProgressChart({
         })}
       </div>
 
-      <div style={{ height: 180 }}>
+      <div className="chart-plot" style={{ height: 180 }}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 4 }}>
             <XAxis
