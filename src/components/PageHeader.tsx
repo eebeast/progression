@@ -12,14 +12,14 @@ export function PageHeader({ left, title, right, className, children }: PageHead
   return (
     <header
       className={cn(
-        'sticky top-0 z-20 border-b border-border bg-card/70 backdrop-blur-[20px] backdrop-saturate-[1.8]',
+        'ui-page-header sticky top-0 z-20 border-b-2 border-border bg-card',
         className,
       )}
       style={{ paddingTop: 'env(safe-area-inset-top)' }}
     >
-      <div className="flex h-14 items-center gap-2 px-3">
+      <div className="flex h-16 items-center gap-2 px-3">
         <div className="flex w-12 shrink-0 items-center justify-start">{left}</div>
-        <div className="flex-1 truncate text-center text-[17px] font-semibold tracking-[-0.02em]">
+        <div className="flex-1 truncate text-center text-xl font-extrabold uppercase tracking-wide">
           {title}
         </div>
         <div className="flex w-12 shrink-0 items-center justify-end">{right}</div>

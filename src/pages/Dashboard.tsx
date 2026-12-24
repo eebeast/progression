@@ -74,14 +74,14 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-md md:max-w-3xl xl:max-w-5xl">
+    <div className="ui-dashboard mx-auto w-full max-w-md md:max-w-3xl xl:max-w-5xl">
       <header
-        className="flex items-center justify-between px-5 pb-2 pt-4"
+        className="ui-dashboard-header flex items-end justify-between px-5 pb-3 pt-5"
         style={{ paddingTop: 'calc(env(safe-area-inset-top) + 1rem)' }}
       >
         <div>
-          <p className="text-[15px] text-muted-foreground">{greeting()}</p>
-          <h1 className="text-[28px] font-light leading-tight tracking-[-0.02em]">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-primary">{greeting()}</p>
+          <h1 className="mt-1 text-5xl font-extrabold leading-[0.9] tracking-tight sm:text-6xl">
             {settings.userName || 'Athlete'}
           </h1>
         </div>
@@ -89,7 +89,7 @@ export default function Dashboard() {
           type="button"
           aria-label="Settings"
           onClick={() => navigate('/settings')}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+          className="flex h-11 w-11 items-center justify-center rounded-md border-2 border-border bg-card text-muted-foreground hover:border-primary hover:text-primary"
         >
           <SettingsIcon className="h-5 w-5" />
         </button>
@@ -99,13 +99,13 @@ export default function Dashboard() {
 
       <div className="grid items-start gap-6 px-5 py-4 xl:grid-cols-[1.15fr_1fr]">
         {active ? (
-          <Card className="border-primary/40 bg-primary/5">
+          <Card className="ui-feature-card border-2 border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgba(195,255,50,0.18)]">
             <CardContent className="pt-4">
-              <p className="text-sm font-medium text-primary">Workout in progress</p>
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] opacity-70">Workout in progress</p>
               <h2 className="mt-1 text-xl font-bold">{active.templateName}</h2>
               <Button
                 size="lg"
-                className="mt-4 w-full sm:w-auto sm:px-10"
+                className="mt-4 w-full bg-background font-extrabold uppercase text-foreground hover:bg-background/90 sm:w-auto sm:px-10"
                 onClick={() => navigate(`/workout/${active.id}`)}
               >
                 <Play className="h-5 w-5" />
@@ -133,11 +133,11 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         ) : today ? (
-          <Card>
+          <Card className="ui-feature-card border-2 border-primary bg-primary text-primary-foreground shadow-[6px_6px_0_0_rgba(195,255,50,0.18)]">
             <CardContent className="pt-4">
-              <p className="text-sm font-medium text-muted-foreground">Today's workout</p>
-              <h2 className="mt-1 text-2xl font-bold">{today.name}</h2>
-              <div className="mt-2 flex items-center gap-4 text-sm text-muted-foreground">
+              <p className="text-xs font-extrabold uppercase tracking-[0.16em] opacity-70">Today's workout</p>
+              <h2 className="mt-1 text-4xl font-extrabold leading-none">{today.name}</h2>
+              <div className="mt-3 flex items-center gap-4 text-sm font-semibold opacity-75">
                 <span className="flex items-center gap-1.5">
                   <Clock className="h-4 w-4" />
                   {today.estimatedMinutes} min
@@ -147,15 +147,15 @@ export default function Dashboard() {
                   {today.exercises.length} exercises
                 </span>
               </div>
-              <div className="mt-5 divide-y divide-border">
+              <div className="mt-5 divide-y divide-primary-foreground/20 border-y border-primary-foreground/20">
                 {[...today.exercises].sort((a, b) => a.order - b.order).map((exercise, index) => <div className="flex items-center justify-between gap-4 py-3" key={exercise.assignmentId ?? `${exercise.exerciseId}-${index}`}>
                   <span className="text-sm">{exercise.name}</span>
-                  <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{exercise.targetSets} × {exercise.targetRepRange}</span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums opacity-70">{exercise.targetSets} × {exercise.targetRepRange}</span>
                 </div>)}
               </div>
               <Button
                 size="lg"
-                className="mt-4 w-full sm:w-auto sm:px-10"
+                className="mt-4 w-full bg-background font-extrabold uppercase text-foreground hover:bg-background/90 sm:w-auto sm:px-10"
                 onClick={() => begin(today)}
               >
                 <Play className="h-5 w-5" />
@@ -177,8 +177,8 @@ export default function Dashboard() {
         {startable.length > 0 && (
           <div>
             <div className="mb-2 flex items-baseline justify-between">
-              <h3 className="text-sm font-medium text-muted-foreground">Up next</h3>
-              <button className="text-sm text-primary" onClick={() => navigate('/templates')}>Edit days</button>
+              <h3 className="text-sm font-extrabold uppercase tracking-[0.14em] text-muted-foreground">Up next</h3>
+              <button className="text-xs font-bold uppercase tracking-wide text-primary" onClick={() => navigate('/templates')}>Edit days</button>
             </div>
             <div className="grid grid-cols-1 gap-2">
               {startable.map((t, i) => {
@@ -187,7 +187,7 @@ export default function Dashboard() {
                 return (
                   <div
                     key={t.id}
-                    className="flex items-center justify-between gap-1 rounded-lg border border-border bg-card pl-4 pr-2"
+                    className="ui-up-next-row flex items-center justify-between gap-1 rounded-md border-2 border-border bg-card pl-4 pr-2 transition-colors hover:border-primary"
                   >
                     <button
                       type="button"

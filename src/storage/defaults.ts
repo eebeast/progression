@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: Settings = {
   userName: '',
   unit: 'kg',
   theme: 'system',
+  uiStyle: 'bold',
   accent: 'blue',
   weightIncrement: 2.5,
   weeklyGoal: 4,

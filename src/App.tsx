@@ -52,6 +52,10 @@ export default function App() {
     document.documentElement.dataset.accent = settings.accent;
   }, [settings.accent]);
 
+  React.useEffect(() => {
+    document.documentElement.dataset.uiStyle = settings.uiStyle ?? 'bold';
+  }, [settings.uiStyle]);
+
   // Wait for both seeding and the first settings read before routing decisions.
   if (!seeded || loading) {
     return <div className="min-h-[100dvh] bg-background" />;
