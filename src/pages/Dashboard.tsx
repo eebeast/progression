@@ -173,6 +173,8 @@ export default function Dashboard() {
           <Card>
             <CardContent className="pt-4 text-center">
               <p className="text-sm text-muted-foreground">No workout plans yet.</p>
+              <h2 className="mt-2 text-2xl font-bold">Build your first plan</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Choose a 2-day or 3-day template, or start from scratch.</p>
               <Button className="mt-3 w-full" onClick={() => navigate('/templates')}>
                 Create a plan
               </Button>

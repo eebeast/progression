@@ -316,73 +316,22 @@ export class DexieRepository implements WorkoutRepository, SyncRepository {
     });
   }
 
-  /** Idempotent: seeds empty tables and repairs legacy settings rows. */
+  /** Settings only. Empty training schedules are intentional, including after deletion. */
   async ensureSeeded(): Promise<void> {
-    if (this.accountIdentity) {
-      // Cloud accounts bootstrap from remote history; never generate per-device plans.
-      await this.db.transaction('rw', this.db.settings, async () => {
-        if (!(await this.db.settings.get('singleton'))) await this.db.settings.put(DEFAULT_SETTINGS);
-      });
-      return;
-    }
-    return this.mutate(async () => {
-      await this.db.transaction('rw', this.db.settings, this.db.exercises, this.db.templates, async () => {
-        if ((await this.db.settings.count()) === 0) {
-          await this.db.settings.put(DEFAULT_SETTINGS);
-        } else {
-          // Repair rows saved before a field existed (or that stored NaN/undefined).
-          const s = await this.db.settings.get('singleton');
-          if (s) {
-            const fix: Partial<Settings> = {};
-            if (typeof s.weeklyGoal !== 'number' || !Number.isFinite(s.weeklyGoal))
-              fix.weeklyGoal = DEFAULT_SETTINGS.weeklyGoal;
-            if (typeof s.weightIncrement !== 'number' || !Number.isFinite(s.weightIncrement))
-              fix.weightIncrement = DEFAULT_SETTINGS.weightIncrement;
-            if (!s.accent) fix.accent = DEFAULT_SETTINGS.accent;
-            if (!s.unit) fix.unit = DEFAULT_SETTINGS.unit;
-            if (!s.theme) fix.theme = DEFAULT_SETTINGS.theme;
-            if (Object.keys(fix).length) await this.db.settings.update('singleton', fix);
-          }
-        }
-
-        if (!this.accountIdentity && (await this.db.templates.count()) === 0) {
-          const exerciseLibrary = await this.db.exercises.toArray();
-          const ensureExercise = (name: string): Exercise => {
-            let ex = reusableExercise(exerciseLibrary, name);
-            if (!ex) {
-              ex = { id: newId(), name, category: configuredCategory(name), createdAt: Date.now() };
-              exerciseLibrary.push(ex);
-            }
-            return ex;
-          };
-
-          const templates: WorkoutTemplate[] = PROGRAM.map((day, dayIndex) => {
-            const exercises: TemplateExercise[] = day.exercises.map((e, i) => {
-              const ex = ensureExercise(e.name);
-              return {
-                exerciseId: ex.id,
-                name: ex.name,
-                targetSets: e.targetSets,
-                targetRepRange: e.targetRepRange,
-                order: i,
-              };
-            });
-            const now = Date.now();
-            return {
-              id: newId(),
-              name: day.name,
-              order: dayIndex,
-              estimatedMinutes: day.estimatedMinutes,
-              exercises,
-              createdAt: now,
-              updatedAt: now,
-            };
-          });
-
-          await this.db.exercises.bulkPut(exerciseLibrary);
-          await this.db.templates.bulkPut(templates);
-        }
-    });
+    await this.db.transaction('rw', this.db.settings, async () => {
+      const settings = await this.db.settings.get('singleton');
+      if (!settings) {
+        await this.db.settings.put(DEFAULT_SETTINGS);
+        return;
+      }
+      if (this.accountIdentity) return;
+      const fix: Partial<Settings> = {};
+      if (!Number.isFinite(settings.weeklyGoal)) fix.weeklyGoal = DEFAULT_SETTINGS.weeklyGoal;
+      if (!Number.isFinite(settings.weightIncrement)) fix.weightIncrement = DEFAULT_SETTINGS.weightIncrement;
+      if (!settings.accent) fix.accent = DEFAULT_SETTINGS.accent;
+      if (!settings.unit) fix.unit = DEFAULT_SETTINGS.unit;
+      if (!settings.theme) fix.theme = DEFAULT_SETTINGS.theme;
+      if (Object.keys(fix).length) await this.db.settings.update('singleton', fix);
     });
   }
 

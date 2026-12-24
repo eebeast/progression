@@ -11,7 +11,7 @@ PWA, and optionally sync across devices with Supabase and Google/GitHub sign-in.
 | **Workout** | Log weight/reps or timed sets, mark warm-ups, edit sets and recall previous values |
 | **Dashboard** | View activity charts, streaks, a calendar and every exercise’s recorded loads |
 | **Logbook** | Browse and edit workout, run and body-weight history |
-| **Plans** | Use the four-day Pull / Push / Legs + Abs / Mix preset or edit your days |
+| **Plans** | Start from scratch or edit a two- or three-day routine. Find exercises by name or muscle group. The four-day preset remains optional. |
 | **Settings** | Change appearance, save height, manage backups and review cloud sync |
 
 Categories: **Chest, Legs, Back, Shoulder, Core, Arms and Compound**.

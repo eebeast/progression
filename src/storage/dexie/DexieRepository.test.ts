@@ -143,23 +143,21 @@ describe('IndexedDB persistence', () => {
     expect(new Set(logs.map((log) => log.id)).size).toBe(4);
   });
 
-  it('seeds valid exercise references when templates are empty but a library exists', async () => {
+  it('keeps an empty rotation and existing exercise library on startup', async () => {
     await repo.importData(file({ ...source, data: { ...source.data, templates: [] } }));
     await repo.ensureSeeded();
-    const ids = new Set((await repo.listExercises()).map((exercise) => exercise.id));
-    const templates = await first(repo.observeTemplates());
-    expect(templates.length).toBeGreaterThan(0);
-    expect(templates.flatMap((plan) => plan.exercises).every((exercise) => ids.has(exercise.exerciseId))).toBe(true);
+    expect(await first(repo.observeTemplates())).toEqual([]);
     expect(await repo.listExercises()).toContainEqual(source.data.exercises[0]);
   });
 
-  it('does not pick an arbitrary equipment variant when seeding an existing duplicate-name library', async () => {
+  it('does not pick an arbitrary equipment variant when installing a preset into an existing library', async () => {
     await repo.importData(file({ ...source, data: { ...source.data, templates: [], exercises: [
       ...source.data.exercises,
       { id: 'barbell', name: 'Bench Press', equipment: 'barbell', createdAt: 1 },
       { id: 'machine', name: 'Bench Press', equipment: 'machine', createdAt: 1 },
     ] } }));
     await repo.ensureSeeded();
+    await repo.installFourDayPlan();
     const push = (await first(repo.observeTemplates())).find((day) => day.name === 'Push')!;
     expect(['barbell', 'machine']).not.toContain(push.exercises[0].exerciseId);
     expect((await repo.listExercises()).filter((exercise) => ['barbell', 'machine'].includes(exercise.id))).toHaveLength(2);

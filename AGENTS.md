@@ -89,8 +89,9 @@ updates matching in-progress session snapshots; completed session snapshots stay
 Legacy sessions without a snapshot fall back to their current template. Never backfill
 completed historical prescriptions from a plan that may have changed. This optional
 field requires no schema bump.
-The default program is the updated four-day Pull / Legs + Abs / Mix / Push plan.
-Plans also offers a three-day Push / Pull / Legs preset.
+Startup seeds settings only. Zero planned days is valid. Plans offers editable Full Body
+A/B and Push / Pull / Legs starters, plus a blank start and an optional four-day preset.
+The catalog stays virtual until a movement is saved. Opening a starter creates no records.
 `installFourDayPlan` and `installThreeDayPlan` archive previous days rather than deleting
 them. `observeTemplates` hides archived days unless explicitly requested. Add exercise opens
 a searchable library with category filters. Custom exercises require a plain name and a

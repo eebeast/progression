@@ -29,7 +29,7 @@ obsolete proposals from active docs and keep validation evidence separate from i
 ## User Stories
 
 1. As a lifter, I want to open Today and see my training days, so that I can start logging quickly.
-2. As a lifter, I want the supplied four-day and three-day training presets, so that I can start with either routine.
+2. As a lifter, I want to begin with zero planned days, preview a two-day Full Body or three-day Push/Pull/Legs routine, or build my own. The four-day preset remains available under Plan options.
 3. As a returning user, I want installing a preset to retain previous plans and history, so that new configuration does not erase my records.
 4. As a lifter, I want to start any available day and reorder the rotation, so that my schedule remains flexible.
 5. As a lifter, I want to search a categorized library, reuse a saved exercise or create one with a muscle group, and review sets and reps or seconds before adding it.

@@ -27,24 +27,22 @@ application shell for offline use. These two ports have separate browser storage
 
 ## Plan presets
 
-New local databases start with the four-day preset: Pull, Legs + Abs, Mix, and Push,
-using the exercise names and prescriptions in the supplied plan file. A three-day
-Push / Pull / Legs preset is also available. Existing databases are not overwritten.
-Open Plans and choose **Use 4-day plan** or **Use 3-day PPL** to apply a preset after
-downloading a backup. Old days remain under **Plan options
-→ Previous days** and logged workouts retain their names and prescriptions.
+New users start with no training days. In Plans, preview the two-day Full Body
+or three-day Push / Pull / Legs template or start from scratch. Edit any day
+before saving. Save and start workout opens the selected day. Existing routines
+stay unchanged until replacement is confirmed. The app downloads a backup before
+replacing a routine and keeps the old days under **Plan options → Previous days**.
+The four-day Pull / Legs + Abs / Mix / Push preset remains under **Plan options**.
 Use the copy action on a plan card to add a new day with the same exercises and
 prescriptions; the copy can then be edited independently.
 Editing a plan also updates its active workout; completed workouts keep their final
 exercise list and prescriptions.
 
-Editing a plan also updates its active workout; completed workouts keep their final
-exercise list and prescriptions.
 Workout entry fields do not open the phone keyboard automatically. Tap a weight,
 reps or time field to enter a value.
 
-Day editing keeps the original name/sets/reps flow. The single exercise-name field
-has no dropdown or autocomplete suggestions and keeps stable exercise identity behind the UI.
+Tap a row to edit sets, reps or seconds. **Add exercise** opens a separate library.
+Search by name or muscle group. Creating a custom exercise requires a muscle group.
 The workout screen shows planned exercises without an add-exercise form. Rest timer controls have been removed.
 Library management remains optional. Today shows the exercise list beside the
 rotation on large screens and has Add run/Add weight entry points. **Dashboard**
@@ -210,7 +208,7 @@ npm run test:e2e
 
 The browser suite builds the production app on port 4173. It verifies an offline
 set survives closing/reopening Chromium, undo works, the requested four-day plan
-renders on desktop, the editor has one exercise-name field, records flow from Today
+renders on desktop, offline setup and library search work, records flow from Today
 to Dashboard/Logbook, and charts fit desktop/mobile/dark themes. Real installed
 Android/iOS checks and the personal-export reconciliation remain release gates.
 
