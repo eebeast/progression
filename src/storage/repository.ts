@@ -80,6 +80,14 @@ export interface TemplateInput {
   exercises: TemplateExercise[];
 }
 
+export interface PlanDraft {
+  days: (TemplateInput & { id?: string; updatedAt?: number })[];
+  newExercises: Exercise[];
+  /** Only for starter adoption. Confirm against the same active days the user saw. */
+  replace?: { id: string; updatedAt: number }[];
+  startIndex?: number;
+}
+
 /** Portable plan content: local exercise/template IDs never leave the device. */
 export interface SharedPlanInput {
   name: string;
@@ -123,6 +131,7 @@ export interface WorkoutRepository {
   mergeExercises(sourceId: string, targetId: string): Promise<void>;
 
   // templates
+  savePlanDraft(draft: PlanDraft): Promise<{ sessionId?: string }>;
   installFourDayPlan(): Promise<void>;
   installThreeDayPlan(): Promise<void>;
   observeTemplates(includeArchived?: boolean): Observable<WorkoutTemplate[]>;

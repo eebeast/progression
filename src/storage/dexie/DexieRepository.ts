@@ -28,6 +28,7 @@ import type {
   NewRunInput,
   NewSetInput,
   Observable,
+  PlanDraft,
   SessionMeta,
   SharedPlanInput,
   TemplateInput,
@@ -454,6 +455,52 @@ export class DexieRepository implements WorkoutRepository, SyncRepository {
   }
 
   /* ----------------------------- templates ----------------------------- */
+
+  async savePlanDraft({ days, newExercises, replace, startIndex }: PlanDraft): Promise<{ sessionId?: string }> {
+    return this.mutate(async () => {
+      if (!days.length || days.some(day => !day.name.trim() || !day.exercises.length)) {
+        throw new Error('Each day needs a name and at least one exercise.');
+      }
+      if (startIndex !== undefined && (!days[startIndex] || await this.activeSession())) {
+        throw new Error('Finish your current workout first, or save without starting.');
+      }
+      const existing = await this.db.templates.toArray();
+      const active = existing.filter(day => !day.archivedAt);
+      const changed = new Error('Plans changed elsewhere. Reopen Plans to review the latest days.');
+      if (replace) {
+        if (days.some(day => day.id) || active.length !== replace.length ||
+          active.some(day => !replace.some(r => r.id === day.id && r.updatedAt === day.updatedAt))) throw changed;
+        const archivedAt = Date.now();
+        for (const day of active) await this.db.templates.update(day.id, { archivedAt });
+      }
+      if (newExercises.some(e => !e.name.trim() || !e.category || !EXERCISE_CATEGORIES.includes(e.category))) {
+        throw new Error('Choose a muscle group for each new exercise.');
+      }
+      if (newExercises.length) await this.db.exercises.bulkAdd(newExercises);
+      const ids = new Set(await this.db.exercises.toCollection().primaryKeys());
+      let order = replace ? 0 : Math.max(-1, ...active.map(day => day.order)) + 1;
+      let sessionId: string | undefined;
+      for (const [index, day] of days.entries()) {
+        const { id, updatedAt, ...input } = day;
+        if (input.exercises.some(row => !ids.has(row.exerciseId))) throw new Error('An exercise is missing. Choose it again.');
+        const savedId = id ?? newId();
+        if (id) {
+          const original = existing.find(d => d.id === id);
+          if (!original || original.updatedAt !== updatedAt) throw changed;
+          await this.updateTemplate(id, input);
+        } else {
+          const now = Date.now();
+          await this.db.templates.add({ ...input, id: savedId, order: order++, createdAt: now, updatedAt: now });
+        }
+        if (index === startIndex) {
+          const dayToStart = await this.db.templates.get(savedId);
+          if (!dayToStart || dayToStart.archivedAt) throw changed;
+          sessionId = await this.startSession(dayToStart);
+        }
+      }
+      return { sessionId };
+    });
+  }
 
   async installFourDayPlan(): Promise<void> {
     return this.installProgram(PROGRAM);

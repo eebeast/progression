@@ -65,6 +65,31 @@ async function exportBackup(): Promise<BackupShape> {
 
 beforeEach(async () => { await repo.importData(file(source)); });
 
+describe('plan drafts', () => {
+  it('adopts an edited starter, archives previous days and starts only the selection', async () => {
+    const { name, exercises, estimatedMinutes } = template;
+    const input = { name, exercises, estimatedMinutes };
+    const { sessionId } = await repo.savePlanDraft({
+      days: [input, { ...input, name: 'Second day' }], newExercises: [],
+      replace: [{ id: template.id, updatedAt: 1 }], startIndex: 1,
+    });
+    expect((await first(repo.observeTemplates())).map(d => d.name)).toEqual([name, 'Second day']);
+    expect((await repo.getTemplate(template.id))?.archivedAt).toBeTruthy();
+    expect(await repo.getActiveSession()).toMatchObject({ id: sessionId, templateName: 'Second day', exercises });
+    await expect(repo.savePlanDraft({ days: [input], newExercises: [], startIndex: 0 })).rejects.toThrow(/current workout/);
+    expect(await first(repo.observeTemplates())).toHaveLength(2);
+  });
+
+  it('rolls back exercises, archived days, a started workout and partial days on failure', async () => {
+    const before = (await repo.createBackup()).data;
+    const day = { name: 'One', exercises: template.exercises, estimatedMinutes: 20 };
+    await expect(repo.savePlanDraft({ days: [day, { ...day, exercises: [{ ...day.exercises[0], exerciseId: 'missing' }] }],
+      newExercises: [{ id: 'new', name: 'New', category: 'Back', createdAt: 1 }],
+      replace: [{ id: 'plan', updatedAt: 1 }], startIndex: 0 })).rejects.toThrow(/missing/);
+    expect((await repo.createBackup()).data).toEqual(before);
+  });
+});
+
 describe('IndexedDB persistence', () => {
   it('round-trips every collection and re-imports without changing IDs or values', async () => {
     await repo.importData(file(source));
