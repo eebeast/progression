@@ -6,27 +6,12 @@ import { CloudProvider } from '@/auth/CloudProvider';
 import './index.css';
 import './activity.css';
 
-function previewPage() {
-  if (!import.meta.env.DEV) return null;
-  const params = new URLSearchParams(location.search);
-  if (location.pathname === '/settings' && params.get('preview') === 'band')
-    return React.lazy(() => import('./pages/bandPrototype/BandPrototype'));
-  return null;
-}
-const Preview = previewPage();
-
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    {Preview ? (
+    <CloudProvider>
       <BrowserRouter>
-        <React.Suspense fallback={null}><Preview /></React.Suspense>
+        <App />
       </BrowserRouter>
-    ) : (
-      <CloudProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </CloudProvider>
-    )}
+    </CloudProvider>
   </React.StrictMode>,
 );
