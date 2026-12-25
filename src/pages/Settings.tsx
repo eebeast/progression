@@ -13,8 +13,6 @@ import { Stepper } from '@/components/Stepper';
 import { cn } from '@/lib/utils';
 import type { Accent, Theme, UiStyle } from '@/types';
 
-const ExerciseMigration = React.lazy(() => import('@/components/ExerciseMigration'));
-
 const ACCENTS: { key: Accent; label: string; color: string }[] = [
   { key: 'blue', label: 'Blue', color: '#0071E3' },
   { key: 'purple', label: 'Purple', color: '#5856D6' },
@@ -96,8 +94,6 @@ export default function SettingsPage() {
       <PageHeader title="Settings" />
 
       <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-5">
-        {new URLSearchParams(window.location.search).get('migration') === 'exercise-names' &&
-          <React.Suspense fallback={<p>Loading exercise review…</p>}><ExerciseMigration /></React.Suspense>}
         <CloudSection />
         <InstallSection />
         <Row label="Name">

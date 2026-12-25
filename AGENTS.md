@@ -108,11 +108,6 @@ concurrent set numbering, and session snapshots.
 
 ## Feature map
 
-- **Temporary exercise cleanup** — `/settings?migration=exercise-names` is an explicit
-  review and backup flow. It runs only after user confirmation. See
-  `docs/exercise-name-migration.md` for rehearsal, production checks and removal.
-  Regular plan editing never consolidates historical records.
-
 - **Plan files** — Plans page offers per-plan/all-plan JSON export and import with
   preview (`components/PlanTransfer.tsx`, `utils/planSharing.ts`). Format:
   `{ app: 'progression-plans', version: 1, plans: SharedPlanInput[] }`; no local IDs,
