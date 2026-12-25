@@ -12,5 +12,5 @@
 
 ## 3. Production follow-up
 
-- [ ] 3.1 After deployment, review the intended library, retain the original backup, apply and verify sync and record counts.
-- [ ] 3.2 Remove the temporary tool after verifying the production migration.
+- [x] 3.1 After deployment, review the intended library, retain the original backup, apply and verify sync and record counts.
+- [x] 3.2 Remove the temporary tool after verifying the production migration.

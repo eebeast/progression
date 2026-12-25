@@ -6,7 +6,6 @@ import type { Observable } from '@/storage/repository';
 import type { BackupShape } from '@/storage/legacyBackup';
 import type { WorkoutTemplate } from '@/types';
 import Dexie from 'dexie';
-import { suggestedNames, planExerciseMigration } from '../exerciseMigration';
 
 const repo = new DexieRepository();
 const template: WorkoutTemplate = {
@@ -272,40 +271,4 @@ it('loads the requested four-day plan without changing history and reuses shared
   await repo.installFourDayPlan();
   expect(await first(repo.observeTemplates())).toHaveLength(4);
   expect(await first(repo.observeTemplates(true))).toHaveLength(5);
-});
-
-describe('one-time exercise migration', () => {
-  it('refuses incompatible or active changes without writing a partial migration', async () => {
-    const before = await repo.exerciseMigrationData();
-    await expect(repo.applyExerciseMigration(before, [{ id: 'exercise', name: 'Barbell Curl' }])).rejects.toThrow(/muscle groups/);
-    expect(await repo.exerciseMigrationData()).toEqual(before);
-    await repo.startSession(template);
-    const active = await repo.exerciseMigrationData();
-    await expect(repo.applyExerciseMigration(active, suggestedNames(active.exercises))).rejects.toThrow(/active workout/);
-    expect(await repo.exerciseMigrationData()).toEqual(active);
-  });
-
-  it('consolidates reviewed spellings across all stores once and preserves every set', async () => {
-    const original = { ...source.data, exercises: [
-      { id: 'exercise', name: 'Bareballs Press', createdAt: 1 }, { id: 'press', name: 'Barbell Press', createdAt: 3 },
-      { id: 'curl', name: 'Dumbell Curl', createdAt: 3 }, { id: 'curl2', name: 'Dumbbell Curl', createdAt: 4 },
-      { id: 'distinct', name: 'Dumbell Curl', separateHistory: true, createdAt: 2 },
-      { id: 'machine', name: 'Bench Press', equipment: 'machine', createdAt: 2 },
-      { id: 'other', name: 'Other custom movement', createdAt: 2 },
-    ], sessions: [{ ...source.data.sessions[0], exercises: template.exercises }],
-    logs: [source.data.logs[0], { ...source.data.logs[0], id: 'set-2', exerciseId: 'curl', isWarmup: true }] };
-    await repo.importData(file({ ...source, data: original }));
-    const before = await repo.exerciseMigrationData();
-    const choices = suggestedNames(before.exercises);
-    expect(choices.map(x => x.id).sort()).toEqual(['curl', 'curl2', 'exercise', 'press']);
-    await repo.applyExerciseMigration(before, choices);
-    const after = await repo.exerciseMigrationData();
-    expect(after.templates[0].exercises[0]).toEqual({ ...template.exercises[0], exerciseId: 'press', name: 'Barbell Press' });
-    expect(after.sessions[0].exercises).toEqual(after.templates[0].exercises);
-    expect(after.logs).toEqual([{ ...original.logs[0], exerciseId: 'press', exerciseName: 'Barbell Press' },
-      { ...original.logs[1], exerciseId: 'curl2', exerciseName: 'Dumbbell Curl' }]);
-    expect(after.exercises.find(e => e.id === 'exercise')?.merge?.targetId).toBe('press');
-    expect(planExerciseMigration(after, suggestedNames(after.exercises), 123).changes).toEqual([]);
-    await expect(repo.applyExerciseMigration(before, choices)).rejects.toThrow(/changed/);
-  });
 });
