@@ -86,6 +86,16 @@ describe('calendar analytics', () => {
     ]);
   });
 
+  it('classifies cross-category alias sets under their verified catalog category', () => {
+    const sessions = [{ id: 's', status: 'completed', date: 1 }] as WorkoutSession[];
+    const exercises = [{ id: 'press', name: 'Bench Press', category: 'Arms', createdAt: 0 }] as import('@/types').Exercise[];
+    const logs = [{ sessionId: 's', exerciseId: 'press', exerciseName: 'Bench Press', weight: 50 }] as ExerciseLog[];
+    const result = categoryActivity(sessions, logs, exercises, { from: 0, to: 2 });
+    expect(result.find((row) => row.category === 'Chest')).toMatchObject({ workouts: 1, heaviestLoad: 50 });
+    expect(result.find((row) => row.category === 'Arms')?.workouts).toBe(0);
+    expect(summarizeGym(sessions, logs, exercises, { from: 0, to: 2 }, { muscle: 'Chest' }).workingSets).toBe(1);
+  });
+
   it('separates missing category loads from real zero and ignores unclassified records', () => {
     const sessions = [{ id: 's', status: 'completed', date: 1 }] as WorkoutSession[];
     const logs = [{ sessionId: 's', exerciseId: 'e', exerciseName: 'Push-ups', weight: 0 }, { sessionId: 's', exerciseId: 'unknown', exerciseName: 'Custom unlabelled move', weight: 200 }] as ExerciseLog[];

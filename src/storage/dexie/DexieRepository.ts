@@ -18,8 +18,7 @@ import type {
 } from '@/types';
 import { newId } from '@/utils/format';
 import { DEFAULT_SETTINGS, PROGRAM, THREE_DAY_PROGRAM } from '@/storage/defaults';
-import { configuredCategory, EXERCISE_CATEGORIES } from '@/utils/muscleGroups';
-import { exerciseHistoryIds, reusableExercise } from '@/utils/exerciseHistory';
+import { configuredCategory, EXERCISE_CATEGORIES, exerciseHistoryIds, reusableExercise } from '@/utils/exerciseIdentity';
 import { planExerciseMigration, type MigrationData, type NameChoice } from '../exerciseMigration';
 import type {
   LastPerformed,

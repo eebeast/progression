@@ -1,4 +1,4 @@
-import { EXERCISE_CATEGORIES } from '@/utils/muscleGroups';
+import { EXERCISE_CATEGORIES } from '@/utils/exerciseIdentity';
 import { cn } from '@/lib/utils';
 import type { ExerciseCategory } from '@/types';
 import { useId } from 'react';

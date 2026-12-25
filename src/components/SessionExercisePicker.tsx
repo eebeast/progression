@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import type { Metric } from '@/types';
 import type { ExerciseCategory } from '@/types';
 import { CategoryPicker } from '@/components/CategoryPicker';
-import { configuredCategory } from '@/utils/muscleGroups';
+import { configuredCategory } from '@/utils/exerciseIdentity';
 
 export function SessionExercisePicker({ sessionId, onAdded }: { sessionId: string; onAdded(): void }) {
   const repo = useRepo();

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Exercise, ExerciseLog } from '@/types';
-import { exerciseHistoryIds, matchingExercises, reusableExercise } from './exerciseHistory';
+import { exerciseHistoryIds, historyCategory, matchingExercises, reusableExercise } from './exerciseIdentity';
 
 const exercise = (id: string, name: string, patch: Partial<Exercise> = {}): Exercise => ({ id, name, createdAt: 1, ...patch });
 
@@ -23,9 +23,9 @@ it('preserves distinct equipment, explicit category choices, weighted variants a
     exercise('custom1', 'Custom press'), exercise('custom2', 'Custom press'),
   ];
   const ids = exerciseHistoryIds(exercises);
-  expect(ids.get('barbell')).toEqual(['ambiguous', 'barbell']);
-  expect(ids.get('ambiguous')).toEqual(['ambiguous', 'barbell']);
-  for (const { id } of exercises.filter((exercise) => !['barbell', 'ambiguous'].includes(exercise.id))) expect(ids.get(id)).toEqual([id]);
+  expect(ids.get('barbell')).toEqual(['ambiguous', 'barbell', 'explicit']);
+  expect(ids.get('ambiguous')).toEqual(['ambiguous', 'barbell', 'explicit']);
+  for (const { id } of exercises.filter((exercise) => !['barbell', 'ambiguous', 'explicit'].includes(exercise.id))) expect(ids.get(id)).toEqual([id]);
 });
 
 it('does not infer that an unlabeled barbell preset was performed on a machine', () => {
@@ -35,6 +35,17 @@ it('does not infer that an unlabeled barbell preset was performed on a machine',
   ]);
   expect(ids.get('legacy')).toEqual(['legacy']);
   expect(ids.get('machine')).toEqual(['machine']);
+});
+
+it('shares verified history across category choices but classifies it by catalog and keeps reuse strict', () => {
+  const exercises = [
+    exercise('default', 'Barbell Bench Press', { category: 'Chest' }),
+    exercise('recategorized', 'Bench Press', { category: 'Arms' }),
+  ];
+  expect(exerciseHistoryIds(exercises).get('default')).toEqual(['default', 'recategorized']);
+  expect(historyCategory(exercises[0])).toBe('Chest');
+  expect(historyCategory(exercises[1])).toBe('Chest');
+  expect(reusableExercise(exercises, 'Barbell Bench Press')).toBeUndefined();
 });
 
 it('includes unambiguous orphan history and archived definitions, without inferring ambiguous renamed orphans', () => {

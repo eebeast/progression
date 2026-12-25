@@ -9,8 +9,7 @@ import { Input } from '@/components/ui/input';
 import type { Exercise } from '@/types';
 import type { ExerciseCategory } from '@/types';
 import { CategoryPicker } from '@/components/CategoryPicker';
-import { configuredCategory, muscleGroup } from '@/utils/muscleGroups';
-import { matchingExercises } from '@/utils/exerciseHistory';
+import { configuredCategory, matchingExercises, muscleGroup } from '@/utils/exerciseIdentity';
 
 export default function Exercises() {
   const navigate = useNavigate(); const repo = useRepo();
@@ -70,7 +69,8 @@ export default function Exercises() {
           </select></label>
           <Button variant="outline" disabled={busy || !mergeTarget} onClick={() => perform(async () => {
             const impact = await repo.previewExerciseMerge(edit.id, mergeTarget);
-            if (window.confirm(`Merge ${edit.name} into the selected exercise? Updates ${impact.templates} plans, ${impact.sessions} session snapshots and ${impact.sets} sets. Historical names remain unchanged. The original definition is archived with a merge audit.`)) {
+            if (window.confirm(`Download a full backup, then merge ${edit.name} into the selected exercise? Updates ${impact.templates} plans, ${impact.sessions} session snapshots and ${impact.sets} sets. Historical names remain unchanged. The original definition is archived with a merge audit.`)) {
+              await repo.exportData();
               await repo.mergeExercises(edit.id, mergeTarget); setEdit(null); setName('');
             }
           })}>Review and merge</Button>
