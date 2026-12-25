@@ -7,6 +7,7 @@ import { SyncCoordinator } from '@/storage/sync/coordinator';
 import { SupabaseTransport } from '@/storage/sync/supabaseTransport';
 import type { SyncStatus, SyncConflict } from '@/storage/sync/types';
 import { useObservable } from '@/hooks/useObservable';
+import { AppLoadingScreen } from '@/components/AppLoadingScreen';
 
 interface Account { id: string; email?: string }
 type OAuthProvider = 'google' | 'github';
@@ -63,7 +64,7 @@ export function CloudProvider({ children }: { children: React.ReactNode }) {
     });
     return () => { alive = false; window.clearTimeout(startupTimeout); data.subscription.unsubscribe(); };
   }, []);
-  if (!ready) return <p className="p-6" role="status">Opening your workout data…</p>;
+  if (!ready) return <AppLoadingScreen message="Opening your workout data" />;
   return <AccountScope key={`${cloudProject}/${account?.id ?? 'local'}`} account={account} error={error} setError={setError} onSignedOut={() => setAccount(null)}>
     {children}
   </AccountScope>;

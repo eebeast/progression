@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { muscleGroup } from './muscleGroups';
+import { muscleGroup } from './exerciseIdentity';
 import { PROGRAM } from '@/storage/defaults';
 import { userExerciseCategories } from '@/test/fixtures/userExerciseCategories';
 

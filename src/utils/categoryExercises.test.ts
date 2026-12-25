@@ -45,10 +45,22 @@ it('includes all catalog exercises and retains both duplicate-name IDs in one hi
   expect(rows.filter((row) => row.name === 'Dumbbell Curl')).toHaveLength(1);
 });
 
-it('keeps archived and missing-definition history while respecting explicit recategorization', () => {
+it('keeps archived and missing-definition history and uses catalog categories for known movements', () => {
   const exercises = [{ id: 'old', name: 'Custom curl', category: 'Arms', archivedAt: 1 }, { id: 'moved', name: 'Barbell Curl', category: 'Back' }] as Exercise[];
   const logs = [{ exerciseId: 'old', exerciseName: 'Custom curl' }, { exerciseId: 'missing', exerciseName: 'Cable Crunch' }, { exerciseId: 'moved', exerciseName: 'Barbell Curl' }] as ExerciseLog[];
   expect(categoryExercises('Arms', exercises, logs)).toContainEqual({ id: 'old', name: 'Custom curl' });
-  expect(categoryExercises('Arms', exercises, logs).some((row) => row.id === 'moved')).toBe(false);
+  expect(categoryExercises('Arms', exercises, logs).some((row) => row.id === 'moved')).toBe(true);
+  expect(categoryExercises('Back', exercises, logs).some((row) => row.id === 'moved')).toBe(false);
   expect(categoryExercises('Core', exercises, logs)).toContainEqual({ id: 'missing', name: 'Cable Crunch' });
+});
+
+it('places a verified alias family under catalog category despite a saved category mismatch', () => {
+  const exercises = [
+    { id: 'catalog', name: 'Barbell Bench Press', category: 'Chest', createdAt: 0 },
+    { id: 'recategorized', name: 'Bench Press', category: 'Arms', createdAt: 1 },
+  ] as Exercise[];
+  const logs = [{ exerciseId: 'recategorized', exerciseName: 'Bench Press' }] as ExerciseLog[];
+  expect(categoryExercises('Chest', exercises, logs).find((row) => row.id === 'recategorized')?.exerciseIds)
+    .toEqual(['catalog', 'recategorized']);
+  expect(categoryExercises('Arms', exercises, logs).some((row) => row.id === 'recategorized')).toBe(false);
 });

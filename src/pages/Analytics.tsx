@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { activityTimeline, categoryActivity, calendarRange, customRange, dateInputValue, inRange, summarizeGym, summarizeRuns } from '@/utils/analytics';
 import { formatDuration } from '@/utils/format';
 import { formatPace } from '@/utils/runMetrics';
-import { EXERCISE_CATEGORIES } from '@/utils/muscleGroups';
+import { EXERCISE_CATEGORIES } from '@/utils/exerciseIdentity';
 import { activityStreaks, type StreakPeriod } from '@/utils/activityStreaks';
 
 const panel = 'activity-panel min-w-0 rounded-xl border border-border bg-card p-5';

@@ -1,7 +1,5 @@
 import type { Exercise, ExerciseLog, Run, WorkoutSession } from '@/types';
-import { muscleGroup } from './muscleGroups';
-import { EXERCISE_CATEGORIES } from './muscleGroups';
-import { exerciseHistoryIds } from './exerciseHistory';
+import { EXERCISE_CATEGORIES, exerciseHistoryIds, historyCategory } from './exerciseIdentity';
 
 export interface DateRange { from: number; to: number }
 /** Local calendar boundaries; next-day construction handles 23/25-hour DST days. */
@@ -39,7 +37,7 @@ function selectGym(sessions: WorkoutSession[], logs: ExerciseLog[], exercises: E
   const selectedExercises = filters.exerciseId ? new Set(exerciseHistoryIds(exercises, logs).get(filters.exerciseId) ?? [filters.exerciseId]) : null;
   const sets = logs.filter((log) => ids.has(log.sessionId) && !log.isWarmup &&
     (!selectedExercises || selectedExercises.has(log.exerciseId)) &&
-    (!filters.muscle || muscleGroup(library.get(log.exerciseId), log.exerciseName) === filters.muscle));
+    (!filters.muscle || historyCategory(library.get(log.exerciseId), log.exerciseName) === filters.muscle));
   return { library, completed, sets };
 }
 
@@ -49,7 +47,7 @@ export function summarizeGym(sessions: WorkoutSession[], logs: ExerciseLog[], ex
   const byMuscle = new Map<string, number>();
   const byExercise = new Map<string, { id: string; name: string; sets: number }>();
   for (const set of sets) {
-    const muscle = muscleGroup(library.get(set.exerciseId), set.exerciseName);
+    const muscle = historyCategory(library.get(set.exerciseId), set.exerciseName);
     byMuscle.set(muscle, (byMuscle.get(muscle) ?? 0) + 1);
     const row = byExercise.get(set.exerciseId) ?? { id: set.exerciseId, name: library.get(set.exerciseId)?.name ?? set.exerciseName, sets: 0 };
     row.sets++; byExercise.set(set.exerciseId, row);
@@ -74,7 +72,7 @@ export function categoryActivity(sessions: WorkoutSession[], logs: ExerciseLog[]
   const groups = new Map<string, Set<string>>(EXERCISE_CATEGORIES.map((category) => [category, new Set<string>()]));
   const heaviest = new Map<string, number>();
   for (const set of sets) {
-    const category = muscleGroup(library.get(set.exerciseId), set.exerciseName);
+    const category = historyCategory(library.get(set.exerciseId), set.exerciseName);
     if (category === 'Unspecified') continue;
     if (!groups.has(category)) groups.set(category, new Set());
     groups.get(category)!.add(set.sessionId);

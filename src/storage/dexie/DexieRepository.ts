@@ -18,8 +18,7 @@ import type {
 } from '@/types';
 import { newId } from '@/utils/format';
 import { DEFAULT_SETTINGS, PROGRAM, THREE_DAY_PROGRAM } from '@/storage/defaults';
-import { configuredCategory, EXERCISE_CATEGORIES } from '@/utils/muscleGroups';
-import { exerciseHistoryIds, reusableExercise } from '@/utils/exerciseHistory';
+import { configuredCategory, EXERCISE_CATEGORIES, exerciseHistoryIds, reusableExercise } from '@/utils/exerciseIdentity';
 import { planExerciseMigration, type MigrationData, type NameChoice } from '../exerciseMigration';
 import type {
   LastPerformed,
@@ -283,10 +282,10 @@ export class DexieRepository implements WorkoutRepository, SyncRepository {
       const originals = selected.flatMap((op) => op.mutations);
       const affected = new Set(originals.map((m) => recordKey(m.store, m.id)));
       const snapshot = await this.snapshot();
-      // A rejected child must keep its locally known parent available for explicit restoration.
+      // Restore locally available dependencies when the server has no accepted record for them.
       for (const op of selected) for (const key of dependencyKeys(op)) {
         const accepted = await this.db.versions.get(key);
-        if (accepted?.data === null && snapshot.has(key)) affected.add(key);
+        if ((!accepted || accepted.data === null) && snapshot.has(key)) affected.add(key);
       }
       const mutations: Mutation[] = [];
       for (const key of affected) {

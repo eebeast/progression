@@ -98,11 +98,6 @@ export default function SettingsPage() {
       <div className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-5">
         {new URLSearchParams(window.location.search).get('migration') === 'exercise-names' &&
           <React.Suspense fallback={<p>Loading exercise review…</p>}><ExerciseMigration /></React.Suspense>}
-        {import.meta.env.DEV && (
-          <a href="/settings?preview=band" className="rounded-xl border border-border bg-card p-4 font-bold">
-            Bluetooth band · Local prototype
-          </a>
-        )}
         <CloudSection />
         <InstallSection />
         <Row label="Name">

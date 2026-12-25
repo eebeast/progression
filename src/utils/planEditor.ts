@@ -1,8 +1,7 @@
 import type { Exercise, TemplateExercise, WorkoutTemplate } from '@/types';
 import type { PlanDraft, TemplateInput } from '@/storage/repository';
 import { newId } from './format';
-import { EXERCISE_CATALOG, exerciseNameKey, muscleGroup } from './muscleGroups';
-import { reusableExercise } from './exerciseHistory';
+import { EXERCISE_CATALOG, exerciseNameKey, muscleGroup, reusableExercise } from './exerciseIdentity';
 
 export type DraftDay = TemplateInput & { id?: string; updatedAt?: number; archivedAt?: number };
 export type Movement = Exercise & { source: 'saved' | 'catalog' | 'custom' };

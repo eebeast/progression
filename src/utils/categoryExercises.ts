@@ -1,16 +1,15 @@
 import type { Exercise, ExerciseLog } from '@/types';
-import { EXERCISE_CATALOG, exerciseNameKey, muscleGroup } from './muscleGroups';
-import { exerciseHistoryIds } from './exerciseHistory';
+import { EXERCISE_CATALOG, exerciseNameKey, exerciseHistoryIds, historyCategory } from './exerciseIdentity';
 
 export interface CategoryExercise { id?: string; name: string; exerciseIds?: string[] }
 
 /** Full category catalog plus original logged identities, including missing legacy definitions. */
 export function categoryExercises(category: string, exercises: Exercise[], logs: ExerciseLog[]): CategoryExercise[] {
   const definitions = new Map(exercises.map((exercise) => [exercise.id, exercise]));
-  const categoryLogs = logs.filter((log) => muscleGroup(definitions.get(log.exerciseId), log.exerciseName) === category);
+  const categoryLogs = logs.filter((log) => historyCategory(definitions.get(log.exerciseId), log.exerciseName) === category);
   const loggedIds = new Set(categoryLogs.map((log) => log.exerciseId));
   const rows: CategoryExercise[] = exercises.filter((exercise) =>
-    (muscleGroup(exercise) === category || loggedIds.has(exercise.id)) && (!exercise.archivedAt || loggedIds.has(exercise.id)))
+    (historyCategory(exercise) === category || loggedIds.has(exercise.id)) && (!exercise.archivedAt || loggedIds.has(exercise.id)))
     .map(({ id, name }) => ({ id, name }));
   const ids = new Set(rows.map((exercise) => exercise.id));
   for (const log of categoryLogs) if (!ids.has(log.exerciseId) && !definitions.has(log.exerciseId)) {

@@ -1,7 +1,6 @@
 // One-time, opt-in migration. Keep it out of startup and schema upgrades.
 import type { BackupShape } from './legacyBackup';
-import { EXERCISE_CATALOG, exerciseNameKey, muscleGroup } from '@/utils/muscleGroups';
-import { reusableExercise } from '@/utils/exerciseHistory';
+import { EXERCISE_CATALOG, exerciseNameKey, muscleGroup, reusableExercise } from '@/utils/exerciseIdentity';
 import type { Exercise, TemplateExercise } from '@/types';
 
 export type MigrationData = Pick<BackupShape['data'], 'exercises' | 'templates' | 'sessions' | 'logs'>;
