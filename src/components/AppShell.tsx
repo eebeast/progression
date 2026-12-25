@@ -39,9 +39,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Go to home"
             className="mb-8 flex items-center gap-2.5 rounded-lg px-3 py-1 transition-colors hover:opacity-80"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Dumbbell className="h-5 w-5" strokeWidth={2.75} />
-            </span>
+            <img src="/favicon.svg" alt="" className="h-9 w-9 rounded-lg" />
             <span className="text-xl font-extrabold uppercase tracking-tight">Progression</span>
           </NavLink>
           <nav className="flex flex-col gap-1">

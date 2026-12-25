@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useRepo } from '@/storage/RepositoryProvider';
 import { useSettings } from '@/hooks/useSettings';
 import { AppShell } from '@/components/AppShell';
+import { AppLoadingScreen } from '@/components/AppLoadingScreen';
 import type { Theme } from '@/types';
 
 import Dashboard from '@/pages/Dashboard';
@@ -58,7 +59,7 @@ export default function App() {
 
   // Wait for both seeding and the first settings read before routing decisions.
   if (!seeded || loading) {
-    return <div className="min-h-[100dvh] bg-background" />;
+    return <AppLoadingScreen message="Preparing your training log" />;
   }
 
   if (settings.userName && location.pathname === '/onboarding') return <Navigate to="/" replace />;
