@@ -93,3 +93,20 @@ npm run test:db       # Requires local Supabase and Docker/Colima
 
 Copyright © 2026 pradeep. Licensed under [Apache 2.0](LICENSE).
 Third-party dependencies retain their own licenses.
+
+## Project map
+
+| Path | Purpose |
+|---|---|
+| `docs/` | Documentation |
+| `e2e/` | End-to-end tests |
+| `openspec/` | Project directory |
+| `public/` | Static web assets |
+| `src/` | Application source code |
+| `supabase/` | Project directory |
+| `eslint.config.js` | Source code |
+| `index.html` | Browser entry page |
+| `package.json` | Node.js dependencies and available scripts |
+| `playwright.config.ts` | Source code |
+| `postcss.config.js` | Source code |
+| `tailwind.config.js` | Source code |
